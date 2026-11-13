@@ -1388,52 +1388,32 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     const days = weekDays(tempoWeek), logged = doc.logged || {}, ap = doc.approved || {}, target = +doc.target || TARGET;
     const todo = days.filter((d) => !logged[d]);
     if (!todo.length) return { ok: false, msg: "All 5 days are logged to Tempo.", done: true };
+    const lr = doc.logRequest || null;
+    if (lr && (lr.status === "queued" || lr.status === "working")) return { ok: false, pending: true, msg: lr.status === "working" ? "Claude is logging this week to Tempo now…" : "Queued " + ago(lr.at) + ". Claude logs it to Tempo within the hour." };
     const missing = todo.filter((d) => !ap[d]);
     if (missing.length) return { ok: false, msg: "Approve all 5 days to log. Not approved yet: " + missing.map((d) => parseDay(d).toLocaleDateString(undefined, { weekday: "short" })).join(", ") + "." };
     const rows = arr(doc.rows), tot = (d) => rows.reduce((s, r) => s + hr(r, d), 0), n = todo.reduce((s, d) => s + rows.filter((r) => hr(r, d) > 0).length, 0);
     const off = todo.filter((d) => Math.abs(tot(d) - target) >= 0.01);
-    return { ok: true, todo, n, hours: todo.reduce((s, d) => s + tot(d), 0), off };
+    return { ok: true, todo, n, hours: todo.reduce((s, d) => s + tot(d), 0), off, failed: lr && lr.status === "failed" ? lr.message || "The last attempt failed." : "" };
   }
   function renderLogBar() {
     const bar = $("#logbar"), st = logState(), btn = $("#log-now"), msg = $("#log-msg"), cancel = $("#log-cancel");
     if (logging) return;
     bar.classList.toggle("confirm", logArmed && st.ok); cancel.hidden = !(logArmed && st.ok);
-    if (!st.ok) { logArmed = false; btn.disabled = true; btn.textContent = st.done ? "✓ Logged" : "Log to Tempo"; msg.textContent = st.msg; return; }
-    btn.disabled = !mcp; btn.title = mcp ? "" : "Connectors aren't available in this view";
+    if (!st.ok) { logArmed = false; btn.disabled = true; btn.textContent = st.done ? "✓ Logged" : st.pending ? "Queued…" : "Log to Tempo"; msg.textContent = st.msg; return; }
+    btn.disabled = !db;
     if (logArmed) {
-      msg.textContent = "Log " + fmtH(st.hours) + " to Jira/Tempo as " + st.n + " worklogs for " + st.todo.length + " days? It can't be undone from here." + (st.off.length ? " Not at 8h: " + st.off.map((d) => parseDay(d).toLocaleDateString(undefined, { weekday: "short" })).join(", ") + "." : "");
+      msg.textContent = "Log " + fmtH(st.hours) + " to Jira/Tempo as " + st.n + " worklogs for " + st.todo.length + " days? Claude does it in the cloud within the hour. It can't be undone from here." + (st.off.length ? " Not at 8h: " + st.off.map((d) => parseDay(d).toLocaleDateString(undefined, { weekday: "short" })).join(", ") + "." : "");
       btn.textContent = "Yes, log " + fmtH(st.hours);
-    } else { msg.textContent = "All days approved · " + fmtH(st.hours) + " ready to log"; btn.textContent = "Log to Tempo"; }
+    } else { msg.textContent = (st.failed ? "Last try failed: " + st.failed + " · " : "") + "All days approved · " + fmtH(st.hours) + " ready to log"; btn.textContent = st.failed ? "Try again" : "Log to Tempo"; }
   }
-  async function doLog() {
-    const st = logState(); if (!st.ok || logging) return;
-    const doc = tempoDoc(), wk = tempoWeek, cid = tset().cloudId, me = tset().jiraAccountId;
-    if (!cid) return toast("No Jira cloudId in settings/tempo");
-    logging = true; logArmed = false; const btn = $("#log-now"), msg = $("#log-msg"); btn.disabled = true; $("#log-cancel").hidden = true; $("#logbar").classList.remove("confirm");
-    const logged = { ...(doc.logged || {}) }; let fail = null, made = 0, skipped = 0;
-    try {
-      for (const d of st.todo) {
-        const rows = arr(doc.rows).filter((r) => hr(r, d) > 0), meets = arr(doc.meetings).filter((m) => m.date === d && m.start);
-        const day0 = parseDay(d).getTime(), wls = []; let cursor = 9 * 60;
-        for (const r of rows) {
-          msg.textContent = "Logging " + parseDay(d).toLocaleDateString(undefined, { weekday: "short" }) + " · " + r.key + "…";
-          // duplicate check: an existing worklog of mine on this ticket that day means it's already logged
-          const ex = await call(CX.jira, "executeRead", { name: "listJiraIssueWorklogs", cloudId: cid, inputs: { issueIdOrKey: r.key, startedAfter: day0, startedBefore: day0 + 86400000 } }).then((x) => x.payload).catch(() => null);
-          const mine = arr(ex && (ex.worklogs || (ex.data && ex.data.worklogs))).filter((w) => !me || (w.author && w.author.accountId === me));
-          if (mine.length) { mine.forEach((w) => wls.push({ key: r.key, id: String(w.id), hours: (+w.timeSpentSeconds || 0) / 3600 || hr(r, d), existing: true })); skipped++; continue; }
-          const m = r.kind === "meeting" ? meets.find((x) => x.key === r.key) : null;
-          let at; if (m) at = m.start; else { at = pad(Math.floor(cursor / 60)) + ":" + pad(cursor % 60); cursor += Math.round(hr(r, d) * 60); }
-          const res = await mcp.callTool(CX.jira, "executeWrite", { name: "addOrEditJiraIssueWorklog", cloudId: cid, inputs: { issueIdOrKey: r.key, timeSpent: fmtH(hr(r, d)), started: startedAt(d, at), comment: r.comment || r.summary || "" } }, { cache: false });
-          wls.push({ key: r.key, id: findId(res.payload) || "", hours: hr(r, d) }); made++;
-        }
-        logged[d] = { at: new Date().toISOString(), by: "page", worklogs: wls };
-        S.tempo.set(wk, { ...tempoDoc(), logged: { ...logged } });
-        await db.doc("tempo/" + wk).update({ logged, updatedAt: new Date().toISOString() });
-      }
-    } catch (e) { fail = e; }
-    logging = false; renderTempo();
-    if (fail) { const t = errText(fail, CX.jira); $("#log-msg").textContent = "Stopped: " + t + ". Days marked ✓ are done; click Log again to continue (already-logged tickets are skipped)."; toast("Tempo logging stopped"); }
-    else toast("Logged " + made + " worklogs to Tempo" + (skipped ? " (" + skipped + " were already there)" : ""));
+  function doLog() {
+    const st = logState(); if (!st.ok || !db) return;
+    const wk = tempoWeek, req = { status: "queued", at: new Date().toISOString(), days: st.todo, hours: st.hours, worklogs: st.n };
+    logArmed = false;
+    S.tempo.set(wk, { ...tempoDoc(), logRequest: req }); renderTempo();
+    write("tempo/" + wk, () => db.doc("tempo/" + wk).update({ logRequest: req, updatedAt: req.at }));
+    toast("Queued. Claude logs it to Tempo within the hour.");
   }
   $("#log-now").addEventListener("click", () => { if (!logArmed) { logArmed = true; renderLogBar(); } else doLog(); });
   $("#log-cancel").addEventListener("click", () => { logArmed = false; renderLogBar(); });

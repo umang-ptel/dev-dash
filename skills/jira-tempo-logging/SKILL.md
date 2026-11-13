@@ -83,7 +83,13 @@ The week is Monday to Friday of the current week unless one is named. Draft ever
 9. **Write** `tempo/<weekStart>` with `set` pinned to the version from step 1 (or create it). Set `draftedAt`. Rows are sorted meetings first, then dev rows by week hours, descending.
 10. **Report** a compact day by ticket table and flag any day that isn't exactly at target.
 
-## Log approved days (`/dev-dash:tempo log`, and the 9 AM run)
+## Log to Tempo (the page's button → `tempo/<week>.logRequest`)
+
+The page's **Log to Tempo** button is enabled only when all 5 days are approved. After a confirm, it writes `logRequest: { status: "queued", at, days, hours, worklogs }`. It never writes to Jira itself, because each connector write from a page needs its own approval.
+
+The **Dev Dash Tempo logger** routine (hourly :30, weekdays) picks it up. It sets `working`, logs every row of each day with the steps below, then sets `done` with a message, or `failed` with a short error. Never log a day that isn't in a queued request. `/dev-dash:tempo log` in Claude Code does the same for the queued request right away.
+
+### Steps
 
 1. `ArtifactData get tempo/<weekStart>` for this week and last week.
 2. Days to log: `approved[d] == true` and not in `logged`. If `config.tempo.autoLog` is `"previous-day"`, also log every unlogged weekday before today in those two weeks, even if it isn't approved. The default is `"approved"`.
