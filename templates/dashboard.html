@@ -337,7 +337,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     <div class="sprint-pill" id="sprint-pill" hidden></div>
     <div class="spacer"></div>
     <div class="fresh"><span class="dot" id="fresh-dot"></span><span id="fresh-text">Waiting for data</span></div>
-    <button class="btn" id="copy-refresh" type="button" title="Paste into Claude Code to refresh everything"><span class="mono">/dev-dash:refresh</span> Copy</button>
+    <button class="btn" id="run-refresh" type="button" title="Pulls Jira and your calendar now and redrafts this week's Tempo. Runs in this page; uses no Claude tokens.">↻ Refresh</button>
   </div>
   <nav class="tabsbar" aria-label="Sections">
     <div class="wrap" role="tablist">
@@ -453,6 +453,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
         <span class="chip mono" id="tw-total"></span>
         <span class="muted hint" id="tw-status"></span>
         <span class="spacer"></span>
+        <button class="btn" type="button" data-refresh="tempo" title="Redraft this week from Jira and your calendar. Your edits stay.">↻ Redraft</button>
         <a class="btn" id="tw-open" href="#" target="_blank" rel="noopener" title="Open this week in Tempo">Open in Tempo ↗</a>
         <button class="btn ghost" id="copy-tempo" type="button" title="Copies /dev-dash:tempo log. Paste it into Claude Code to log approved days now instead of at 9 AM.">Log now</button>
       </div>
@@ -491,7 +492,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
   <div id="extra-views"></div>
 
   <footer>
-    <span><span class="mono">/dev-dash:refresh</span> updates everything · <span class="mono">/dev-dash:triage</span> expands queued ideas · <span class="mono">/dev-dash:add</span> captures from the terminal</span>
+    <span><b>↻ Refresh</b> pulls Jira and redrafts Tempo right here · <span class="mono">/dev-dash:refresh</span> does everything · <span class="mono">/dev-dash:triage</span> expands queued ideas · <span class="mono">/dev-dash:add</span> captures from the terminal</span>
   </footer>
 </main>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -878,7 +879,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
       '\n\nReply with only a JSON object: {"priority":"P1|P2|P3|P4","estimate":"short duration like 30m, 2h, 1d, 3d","summary":"2-3 sentences that expand the idea into something actionable","suggestions":["..."],"questions":["questions whose answers would change the plan"],"plan":["concrete step", "..."],"risks":["..."]}' +
       "\nPriority guide: P1 blocks current work or is urgent today; P2 belongs in this sprint; P3 soon; P4 someday. At most 5 items per list, each under 20 words. Ask at most 3 questions, and none already answered.";
     try {
-      const r = await sample.json(prompt, { cache: false });
+      const r = await sample.json(prompt, { cache: false, modelTier: "quick" });
       if (!r || typeof r !== "object") throw { code: "invalid_json" };
       const oldQ = new Map(arr(t.expansion && t.expansion.questions).map((q) => [q.q, q.a]));
       const questions = arr(r.questions).map(String).map((q) => ({ q, a: oldQ.get(q) || "" }));
@@ -1187,6 +1188,160 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
   });
   $("#copy-tempo").addEventListener("click", () => copy("/dev-dash:tempo log", "Tempo log command copied"));
 
+  /* ---------- in-page refresh through your connectors (plain code, no Claude tokens) ----------
+     Jira sprint board + this week's Tempo draft. GitHub, news and Tempo logging stay with the 9 AM routine. */
+  const CX = { jira: "Atlassian MCP", m365: "Microsoft 365" };
+  let mcp = null, refreshing = false;
+  const MEET_MAP = [[/stand-?up|daily|scrum/i, "XR2PD-15957"], [/estimat|refinement|grooming|backlog/i, "XR2PD-15959"], [/planning/i, "XR2PD-15956"], [/retro/i, "XR2PD-15954"], [/demo|sprint review/i, "XR2PD-15955"]];
+  const KEY_RE = /\b[A-Z][A-Z0-9]{1,9}-\d{1,7}\b/;
+  const textBlocks = (r) => arr(r && r.content).filter((b) => b && b.type === "text").map((b) => { try { return JSON.parse(b.text); } catch { return null; } }).filter(Boolean);
+  const isoDur = (p) => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?/.exec(String(p || "")); return m ? (+m[1] || 0) + (+m[2] || 0) / 60 + (+m[3] || 0) / 3600 : 0; };
+  const ceil4 = (h) => Math.ceil(h * 4 - 1e-9) / 4;
+  const errText = (e, server) => {
+    const c = e && e.code;
+    if (c === "needs_reauth") return "Reconnect " + server + " in claude.ai Settings → Connectors";
+    if (c === "server_not_connected" || c === "selection_required") return "Add or pick " + server + " in claude.ai Settings → Connectors";
+    if (c === "not_in_manifest" || c === "approval_required" || c === "consent_required") return server + " isn't allowed for this page yet. Click Refresh and allow it.";
+    if (c === "blocked_by_policy") return "Your org blocks " + server + " here";
+    if (c === "server_unavailable" || c === "rate_limited") return server + " is busy. Try again in a minute.";
+    return server + " failed: " + String((e && e.message) || c || "unknown error").slice(0, 120);
+  };
+  async function call(server, tool, input) {
+    try { return await mcp.callTool(server, tool, input, { cache: false }); }
+    catch (e) {
+      if (e && e.retryable) { await new Promise((r) => setTimeout(r, Math.min(e.retryAfterMs || 1500, 5000) + Math.random() * 500)); return await mcp.callTool(server, tool, input, { cache: false }); }
+      throw e;
+    }
+  }
+  const tset = () => S.tempoSettings || {};
+
+  async function refreshJira() {
+    const cid = tset().cloudId; if (!cid) throw { code: "config", message: "No Jira cloudId in settings/tempo" };
+    const F = ["summary", "status", "issuetype", "priority", "assignee", "updated", "customfield_10020"];
+    const q = async (jql) => { const out = []; let tok = null; for (let i = 0; i < 3; i++) { const r = await call(CX.jira, "searchJiraIssuesUsingJql", { cloudId: cid, jql, fields: F, maxResults: 100, ...(tok ? { nextPageToken: tok } : {}) }); const d = (r.payload && r.payload.data) || {}; out.push(...arr(d.issues)); if (d.isLast !== false || !d.nextPageToken) break; tok = d.nextPageToken; } return out; };
+    const sp = " AND sprint in openSprints() ORDER BY updated DESC";
+    const [as, rp, dv] = await Promise.all([q("assignee = currentUser()" + sp), q("reporter = currentUser()" + sp), q('"Dev Assigned" = currentUser()' + sp).catch(() => [])]);
+    const site = (S.jira && S.jira.site) || tset().site || "", m = new Map(); let sprint = null;
+    const add = (list, role) => list.forEach((i) => {
+      const fl = i.fields || {}, cur = m.get(i.key);
+      if (cur) { if (!cur.roles.includes(role)) cur.roles.push(role); return; }
+      const sv = arr(fl.customFields && fl.customFields.Sprint && fl.customFields.Sprint.value).find((x) => x.state === "active"); if (sv && !sprint) sprint = sv;
+      const cat = String((fl.status && fl.status.statusCategory && fl.status.statusCategory.name) || "").toLowerCase();
+      m.set(i.key, { key: i.key, url: site + "/browse/" + i.key, summary: fl.summary || "", type: (fl.issuetype && fl.issuetype.name) || "", status: (fl.status && fl.status.name) || "",
+        category: cat.includes("done") ? "done" : cat.includes("progress") ? "indeterminate" : "todo", priority: (fl.priority && fl.priority.name) || "",
+        assignee: (fl.assignee && fl.assignee.displayName) || "", updated: fl.updated || "", roles: [role] });
+    });
+    add(as, "assignee"); add(rp, "reporter"); add(dv, "dev");
+    const issues = [...m.values()], prevCols = arr(S.jira && S.jira.columns), rank = { todo: 0, indeterminate: 1, done: 2 };
+    const cols = prevCols.slice(); issues.slice().sort((a, b) => rank[a.category] - rank[b.category]).forEach((i) => { if (!cols.includes(i.status)) cols.push(i.status); });
+    const sn = { asOf: new Date().toISOString(), site, sprint: sprint ? { name: sprint.name, startDate: sprint.startDate, endDate: sprint.endDate, goal: sprint.goal || "", boardId: sprint.boardId } : (S.jira && S.jira.sprint) || null, columns: cols, issues };
+    S.jira = sn; renderFor("jira");
+    await db.doc("snapshot/jira").set(sn);
+  }
+
+  async function meetingActuals(events) {
+    // Actual call length per event from its Teams meeting chat's "call ended" event, keyed by subject|date.
+    const out = new Map(); if (!events.length) return out;
+    const me = await call(CX.m365, "get_me").then((r) => r.payload || {}).catch(() => ({}));
+    const want = new Set(events.map((e) => String(e.subject || "").trim()));
+    const chats = new Map(); let cursor = null;
+    for (let i = 0; i < 4 && chats.size < want.size; i++) {
+      const r = await call(CX.m365, "teams_list_chats", cursor ? { cursor } : { limit: 25 });
+      const bl = textBlocks(r); cursor = null;
+      bl.forEach((c) => { if (c.nextCursor) cursor = c.nextCursor; if (c.chatType === "meeting" && want.has(String(c.topic || "").trim())) chats.set(String(c.topic).trim(), c.id); });
+      if (!cursor) break;
+    }
+    for (const [topic, id] of chats) {
+      const r = await call(CX.m365, "read_resource", { uri: "teams:///chats/" + id + "/messages" }).catch(() => null); if (!r) continue;
+      textBlocks(r).forEach((msg) => {
+        const ev = msg.eventDetail; if (!ev || !/callEnded/i.test(ev["@odata.type"] || "")) return;
+        const day = isoDay(new Date(msg.createdDateTime)), parts = arr(ev.callParticipants).map((p) => p.participant && p.participant.user && p.participant.user.id).filter(Boolean);
+        if (me.id && !parts.includes(me.id)) return;
+        const k = topic + "|" + day; out.set(k, (out.get(k) || 0) + isoDur(ev.callDuration));
+      });
+    }
+    return out;
+  }
+
+  async function refreshTempo(wk) {
+    const days = weekDays(wk), today = isoDay(new Date()), next = parseDay(days[4]); next.setDate(next.getDate() + 3);
+    const set_ = tset(), standKey = set_.standupTicket || "XR2PD-15957", standH = +set_.standupHours || 0.5, otherMeet = set_.meetingsTicket || "XR2PD-13969", main = set_.mainTicket || "";
+    // calendar
+    const events = []; let offset = 0;
+    for (let i = 0; i < 4; i++) {
+      const r = await call(CX.m365, "outlook_calendar_search", { query: "*", afterDateTime: days[0] + "T00:00:00", beforeDateTime: isoDay(next) + "T00:00:00", limit: 25, offset, order: "oldest" });
+      const bl = textBlocks(r); let more = null;
+      bl.forEach((b) => { if (b.subject !== undefined) events.push(b); else if (b.nextOffset != null) more = b.nextOffset; });
+      if (more == null) break; offset = more;
+    }
+    const evs = events.filter((e) => !e.isCancelled && !/^cancell?ed:/i.test(e.subject || "") && !e.isAllDay).map((e) => {
+      const date = String(e.start && e.start.dateTime || "").slice(0, 10), start = String(e.start && e.start.dateTime || "").slice(11, 16);
+      const subj = String(e.subject || "").trim(), km = subj.match(KEY_RE), mm = MEET_MAP.find(([re]) => re.test(subj));
+      const key = km ? km[0] : mm ? mm[1] : otherMeet;
+      return { date, start, subject: subj, key, booked: (new Date(e.end.dateTime) - new Date(e.start.dateTime)) / 3600000 };
+    }).filter((e) => days.includes(e.date) && e.date <= today);
+    const actual = await meetingActuals(evs.filter((e) => e.key !== standKey)).catch(() => new Map());
+    const meetings = evs.map((e) => {
+      if (e.key === standKey) return { ...e, hours: standH, note: "Standup fixed at " + fmtH(standH) };
+      const a = actual.get(e.subject + "|" + e.date);
+      return a ? { ...e, hours: ceil4(a), note: "Teams call " + Math.round(a * 60) + "m" } : { ...e, hours: 0, note: "No Teams call found, not counted" };
+    });
+    // the standup counts every worked weekday even if the calendar search missed it
+    days.filter((d) => d <= today).forEach((d) => { if (!meetings.some((x) => x.date === d && x.key === standKey)) meetings.push({ date: d, start: "", subject: "Daily standup", key: standKey, hours: standH, note: "Standup fixed at " + fmtH(standH) }); });
+
+    // candidates from Jira
+    const jira = arr(S.jira && S.jira.issues), open = jira.filter((i) => i.category !== "done" && arr(i.roles).some((r) => r === "assignee" || r === "dev"));
+    const w = (i, d) => (/(dev|progress|review)/i.test(i.status) ? 2 : /qa/i.test(i.status) ? 0.5 : 1) + (String(i.updated).slice(0, 10) === d ? 2 : 0);
+    const info = (k) => jira.find((i) => i.key === k) || {};
+
+    const prev = tempoDoc() && tempoWeek === wk ? tempoDoc() : S.tempo.get(wk) || null;
+    const logged = (prev && prev.logged) || {}, rows = new Map();
+    arr(prev && prev.rows).forEach((r) => rows.set(r.key, { ...r, hours: { ...(r.hours || {}) }, pinned: { ...(r.pinned || {}) } }));
+    const row = (key, kind, summary) => { if (!rows.has(key)) rows.set(key, { id: "r-" + key.toLowerCase(), key, kind, summary: summary || info(key).summary || "", url: (S.jira && S.jira.site ? S.jira.site : "") + "/browse/" + key, hours: {}, pinned: {}, comment: kind === "meeting" ? summary || "" : (info(key).summary ? "Worked on " + info(key).summary : "") }); return rows.get(key); };
+    const target = (prev && +prev.target) || TARGET;
+    for (const d of days) {
+      if (logged[d]) continue;
+      const all = [...rows.values()];
+      // clear unpinned cells this day (manual rows are fully the user's)
+      all.forEach((r) => { if (!r.pinned[d] && r.kind !== "manual") delete r.hours[d]; });
+      if (d > today) continue;
+      meetings.filter((x) => x.date === d && x.hours > 0).forEach((x) => { const r = row(x.key, "meeting", x.key === standKey ? "Daily Standup" : x.subject); if (!r.pinned[d]) r.hours[d] = q4((r.hours[d] || 0) + x.hours); });
+      const used = [...rows.values()].reduce((s, r) => s + hr(r, d), 0);
+      let rem = q4(target - used); if (rem <= 0) continue;
+      const others = open.filter((i) => i.key !== main && !(rows.get(i.key) || { pinned: {} }).pinned[d]).sort((a, b) => w(b, d) - w(a, d)).slice(0, 2);
+      const mainOk = main && !(rows.get(main) || { pinned: {} }).pinned[d];
+      const share = []; if (mainOk) share.push([main, others.length ? 0.6 : 1]);
+      const ow = others.reduce((s, i) => s + w(i, d), 0); others.forEach((i) => share.push([i.key, (mainOk ? 0.4 : 1) * w(i, d) / (ow || 1)]));
+      if (!share.length) continue;
+      let given = 0;
+      share.forEach(([k, p], idx) => { if (idx === 0) return; let h = q4(rem * p); if (h < 1) h = rem - given >= 1 + 0.25 ? 1 : 0; if (!h) return; row(k, "dev").hours[d] = h; given += h; });
+      const top = row(share[0][0], "dev"); top.hours[d] = q4((top.hours[d] || 0) + rem - given);
+    }
+    const out = [...rows.values()].filter((r) => r.kind === "manual" || Object.values(r.hours).some((v) => +v > 0) || Object.keys(r.pinned).length);
+    const ord = { meeting: 0, dev: 1, manual: 2 };
+    out.sort((a, b) => (ord[a.kind] ?? 1) - (ord[b.kind] ?? 1) || (b.key === main) - (a.key === main) || days.reduce((s, d) => s + hr(b, d) - hr(a, d), 0));
+    const doc = { ...(prev || {}), weekStart: wk, days, target, rows: out, meetings: meetings.map(({ booked, ...x }) => x), approved: (prev && prev.approved) || {}, logged, asks: arr(prev && prev.asks), draftedAt: new Date().toISOString(), draftedBy: "page", updatedAt: new Date().toISOString() };
+    S.tempo.set(wk, doc); if (tempoWeek === wk) renderTempo(); updateBadges();
+    await db.doc("tempo/" + wk).set(doc);
+  }
+
+  async function runRefresh(which) {
+    if (refreshing) return;
+    if (!db) return toast("Open this dashboard in Claude to refresh");
+    if (!mcp) { copy("/dev-dash:refresh", "Connectors aren't available in this view. Refresh command copied"); return; }
+    refreshing = true;
+    const btns = document.querySelectorAll("#run-refresh, [data-refresh]"); btns.forEach((b) => (b.disabled = true));
+    const res = {};
+    try {
+      if (which === "all") { try { await refreshJira(); res.jira = "ok"; } catch (e) { res.jira = errText(e, CX.jira); } }
+      try { await refreshTempo(tempoWeek); res.tempo = "ok"; } catch (e) { res.tempo = errText(e, (e && e.server) || CX.m365); }
+      const meta = S.meta || {}, now = new Date().toISOString();
+      if (which === "all") { const nm = { ...meta, refreshedAt: now, trigger: "page", sources: { ...(meta.sources || {}), jira: res.jira, tempo: res.tempo } }; S.meta = nm; renderFor("meta"); write("snapshot/meta", () => db.doc("snapshot/meta").set(nm)); }
+      const bad = Object.entries(res).filter(([, v]) => v !== "ok");
+      toast(bad.length ? bad.map(([, v]) => v).join(" · ") : which === "all" ? "Jira and Tempo refreshed" : "Week redrafted. Your edits were kept.");
+    } finally { refreshing = false; btns.forEach((b) => (b.disabled = false)); }
+  }
+
   /* ---------- navigation ---------- */
   function hiddenPRs() { return new Set(arr(S.prPrefs && S.prPrefs.hidden).map(String)); }
   function teamUnreviewed() {
@@ -1310,7 +1465,8 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     clearTimeout(bodyTimers.get(id));
     bodyTimers.set(id, setTimeout(() => updTodo(id, { body: ta.value, updatedAt: new Date().toISOString() }), 700));
   });
-  $("#copy-refresh").addEventListener("click", () => copy("/dev-dash:refresh", "Refresh command copied"));
+  $("#run-refresh").addEventListener("click", () => runRefresh("all"));
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-refresh]"); if (b) runRefresh(b.dataset.refresh); });
   $("#copy-triage").addEventListener("click", () => copy("/dev-dash:triage", "Triage command copied"));
   $("#copy-standup").addEventListener("click", () => { const t = standupText(); t ? copy(t, "Standup copied") : toast("No standup draft yet"); });
   setInterval(renderHeader, 60000);
@@ -1330,6 +1486,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     db.doc("settings/tempo").onSnapshot((s) => { S.tempoSettings = s.exists ? s.data() : null; renderTempo(); }, () => {});
     db.collection("tempo").onSnapshot((q) => { if (q.metadata && q.metadata.hasPendingWrites) return; const m = new Map(); q.docs.forEach((d) => m.set(d.id, d.data())); S.tempo = m; renderFor("tempo"); }, () => {});
     ["todos"].forEach((c) => db.collection(c).onSnapshot((q) => { const m = new Map(); q.docs.forEach((d) => m.set(d.id, d.data())); S[c] = m; settle(q); renderFor(c); }, (e) => { clearTimeout(timer); dbErr(e); }));
+    window.claude.use("mcp").then((m) => { mcp = m || null; }).catch(() => {});
     window.claude.use("sample").then((s) => { sample = s || null; renderTodos(); }).catch(() => {});
   }
   boot();

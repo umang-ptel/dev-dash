@@ -35,7 +35,16 @@ Use `searchJiraIssuesUsingJql` with `cloudId` from the config, `responseContentF
 ```
 (assignee = currentUser() OR reporter = currentUser() OR "<devAssignedField>" = currentUser()) AND sprint in openSprints() <extraJql> ORDER BY status ASC, updated DESC
 ```
-Request these fields: `summary, status, issuetype, priority, assignee, reporter, updated, customfield_10020` (the Sprint field on Jira Cloud) plus the Dev Assigned field. If you don't know its id, use `"*all"` once and look for the field whose value contains the user's accountId. Store the id in `config.jira.devAssignedFieldId` for next time.
+**Token budget:** never use `view: "evidence"`/`"full"` or `fields: ["*all"]`. Those responses run to 60 KB or more. Pass only `fields: ["summary","status","issuetype","priority","assignee","updated","customfield_10020"]` (the default compact view). The sprint comes back in `fields.customFields.Sprint.value[]`.
+
+Roles: run one query per role rather than reading the reporter and Dev Assigned fields:
+- `assignee = currentUser()`
+- `reporter = currentUser()`
+- `"Dev Assigned" = currentUser()`
+
+Each with `AND sprint in openSprints()`. A ticket's roles are the queries that returned it.
+
+The dashboard's **↻ Refresh** button does exactly this from the page through the user's connectors, with no Claude tokens. When `snapshot/jira.asOf` is under 2 hours old, skip this source on a scheduled refresh.
 
 - **Big results:** the output is often saved to a file. Extract it with `ConvertFrom-Json` (PowerShell) or `jq` and don't read the whole file.
 - **Roles:** `assignee.accountId == me` → `assignee`, `reporter.accountId == me` → `reporter`, the Dev Assigned field contains me → `dev`.
