@@ -87,7 +87,7 @@ The week is Monday to Friday of the current week unless one is named. Draft ever
 
 1. `ArtifactData get tempo/<weekStart>` for this week and last week.
 2. Days to log: `approved[d] == true` and not in `logged`. If `config.tempo.autoLog` is `"previous-day"`, also log every unlogged weekday before today in those two weeks, even if it isn't approved. The default is `"approved"`.
-3. **Duplicate check, per day:** `listJiraIssueWorklogs` for each row key over `[day 00:00, day+1 00:00)` in Toronto time, keeping only the user's own. If any exist, skip that cell and record the ids you found.
+3. **Duplicate check, per day.** Caveat: worklogs entered in Tempo's own UI are stored with author "Timesheets by Tempo" (an app account), not the user, so they can't be told apart from teammates' entries on shared tickets. Only worklogs created by the user's own account (this page, Claude) are detected. `listJiraIssueWorklogs` for each row key over `[day 00:00, day+1 00:00)` in Toronto time, keeping only the user's own. If any exist, skip that cell and record the ids you found.
 4. For each row with hours > 0 that day, `addOrEditJiraIssueWorklog`. Run the calls in parallel.
    - `started`: the meeting's real start time for meeting rows. Dev rows go back to back from 09:00, skipping meeting slots.
    - `timeSpent`: `"Xh Ym"`.
