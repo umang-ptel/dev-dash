@@ -1,0 +1,8 @@
+{
+  "name": "dev-dash",
+  "version": "0.1.0",
+  "description": "A personal developer dashboard on claude.ai: open PRs, team review queue, Jira sprint board, standup draft, ideas list that Claude expands, read-later, notes, and a dev news and markets briefing. Refreshed on demand or on a schedule.",
+  "author": { "name": "Dev Dash contributors" },
+  "license": "MIT",
+  "keywords": ["dashboard", "github", "jira", "standup", "productivity", "todo"]
+}

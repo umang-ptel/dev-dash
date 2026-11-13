@@ -1,0 +1,106 @@
+{
+  "artifactUrl": "",
+  "dashboard": {
+    "tabs": [
+      "today",
+      "prs",
+      "sprint",
+      "later",
+      "tempo",
+      "briefing"
+    ],
+    "labels": {
+      "briefing": "News"
+    },
+    "today": [
+      "glance",
+      "focus",
+      "standup",
+      "activity"
+    ],
+    "defaultTab": "today",
+    "sources": {
+      "github": true,
+      "jira": true,
+      "devNews": true,
+      "headlines": true,
+      "markets": true,
+      "reading": true,
+      "tempo": true
+    },
+    "extras": [
+      {
+        "id": "example-confluence",
+        "label": "Docs",
+        "enabled": false,
+        "collect": "Search Confluence (CQL) for pages I created or edited in the last 14 days. One section 'Recently edited', items: title, url, meta = space + edited date."
+      }
+    ]
+  },
+  "github": {
+    "login": "",
+    "teamRepos": [
+      "owner/repo"
+    ],
+    "mergedLookbackDays": 10,
+    "ignoreAuthors": [
+      "app/dependabot",
+      "app/github-actions"
+    ]
+  },
+  "jira": {
+    "cloudId": "",
+    "site": "https://your-site.atlassian.net",
+    "accountId": "",
+    "devAssignedField": "Dev Assigned",
+    "extraJql": ""
+  },
+  "reviewAskTemplate": "Hi, can I please get reviews for this PR?\n{url}\nThanks! ",
+  "news": {
+    "sources": [
+      "Hacker News",
+      "TLDR",
+      "The Pragmatic Engineer",
+      "ByteByteGo",
+      "InfoQ"
+    ],
+    "topics": [
+      "react",
+      "typescript",
+      "scala",
+      "postgres",
+      "ai coding tools",
+      "security advisories"
+    ],
+    "maxItems": 8,
+    "region": "",
+    "headlines": true
+  },
+  "markets": {
+    "watchlist": [
+      "^GSPC",
+      "^IXIC",
+      "^GSPTSE",
+      "NVDA",
+      "MSFT"
+    ],
+    "enabled": true
+  },
+  "schedule": {
+    "times": [
+      "09:00"
+    ],
+    "weekdaysOnly": true,
+    "runner": "claude-routine",
+    "cron": "0 14 * * 1-5",
+    "routineId": ""
+  },
+  "tempo": {
+    "dailyHours": 8,
+    "timezone": "America/Toronto",
+    "autoLog": "approved",
+    "ceremonyEpic": "XR2PD-13968",
+    "meetingsTicket": "XR2PD-13969",
+    "standupTicket": "XR2PD-15957"
+  }
+}

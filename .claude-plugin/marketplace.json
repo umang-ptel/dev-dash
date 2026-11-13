@@ -1,0 +1,13 @@
+{
+  "name": "dev-dash",
+  "owner": { "name": "Dev Dash contributors" },
+  "metadata": { "description": "Dev Dash: a personal developer dashboard plugin for Claude Code." },
+  "plugins": [
+    {
+      "name": "dev-dash",
+      "source": "./",
+      "description": "Personal developer dashboard: PRs, team review queue, Jira sprint, standup, ideas, read-later, notes, dev news.",
+      "version": "0.1.0"
+    }
+  ]
+}
