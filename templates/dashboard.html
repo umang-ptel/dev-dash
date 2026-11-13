@@ -1486,7 +1486,14 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     db.doc("settings/tempo").onSnapshot((s) => { S.tempoSettings = s.exists ? s.data() : null; renderTempo(); }, () => {});
     db.collection("tempo").onSnapshot((q) => { if (q.metadata && q.metadata.hasPendingWrites) return; const m = new Map(); q.docs.forEach((d) => m.set(d.id, d.data())); S.tempo = m; renderFor("tempo"); }, () => {});
     ["todos"].forEach((c) => db.collection(c).onSnapshot((q) => { const m = new Map(); q.docs.forEach((d) => m.set(d.id, d.data())); S[c] = m; settle(q); renderFor(c); }, (e) => { clearTimeout(timer); dbErr(e); }));
-    window.claude.use("mcp").then((m) => { mcp = m || null; }).catch(() => {});
+    window.claude.use("mcp").then(async (m) => {
+      mcp = m || null; if (!mcp) return;
+      // Keep Jira current on every open, silently, once the viewer has allowed the connector (never prompts on load).
+      const perms = await window.claude.use("permissions").catch(() => null);
+      const st = perms ? await perms.state("mcp:" + CX.jira).catch(() => "unavailable") : "unavailable";
+      const age = S.jira && S.jira.asOf ? Date.now() - new Date(S.jira.asOf) : Infinity;
+      if (st === "granted" && age > 10 * 60000) setTimeout(() => { if (tset().cloudId) refreshJira().catch(() => {}); }, 4000);
+    }).catch(() => {});
     window.claude.use("sample").then((s) => { sample = s || null; renderTodos(); }).catch(() => {});
   }
   boot();

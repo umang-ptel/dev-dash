@@ -44,7 +44,7 @@ Roles: run one query per role rather than reading the reporter and Dev Assigned 
 
 Each with `AND sprint in openSprints()`. A ticket's roles are the queries that returned it.
 
-The dashboard's **↻ Refresh** button does exactly this from the page through the user's connectors, with no Claude tokens. When `snapshot/jira.asOf` is under 2 hours old, skip this source on a scheduled refresh.
+The dashboard's **↻ Refresh** button does exactly this from the page through the user's connectors, with no Claude tokens. A scheduled refresh always runs Jira. The page also refreshes it on open.
 
 - **Big results:** the output is often saved to a file. Extract it with `ConvertFrom-Json` (PowerShell) or `jq` and don't read the whole file.
 - **Roles:** `assignee.accountId == me` → `assignee`, `reporter.accountId == me` → `reporter`, the Dev Assigned field contains me → `dev`.
