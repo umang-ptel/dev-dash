@@ -85,9 +85,11 @@ The week is Monday to Friday of the current week unless one is named. Draft ever
 
 ## Log to Tempo (the page's button → `tempo/<week>.logRequest`)
 
-The page's **Log to Tempo** button is enabled only when all 5 days are approved. After a confirm, it writes `logRequest: { status: "queued", at, days, hours, worklogs }`. It never writes to Jira itself, because each connector write from a page needs its own approval.
+The Tempo tab has a **Log** button under each day: click it, then confirm.
+- The page runs the duplicate checks (reads) in parallel, then fires that day's worklog writes in parallel. Each write asks the viewer to Allow it on claude.ai.
+- When all succeed it writes `logged[day]`. A partial failure leaves the day unlogged; a second click skips what's already in Jira.
 
-The **Dev Dash Tempo logger** routine (hourly :30, weekdays) picks it up. It sets `working`, logs every row of each day with the steps below, then sets `done` with a message, or `failed` with a short error. Never log a day that isn't in a queued request. `/dev-dash:tempo log` in Claude Code does the same for the queued request right away.
+Cloud routines can't log: they don't get the connector's `executeWrite`. In Claude Code, `/dev-dash:tempo log [day]` logs from the local session, which has write access.
 
 ### Steps
 

@@ -336,6 +336,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
 .ctable th, .ctable td { padding: 6px 12px; border-bottom: 1px solid var(--line); text-align: left; }
 .ctable th { font-size: 11.5px; color: var(--ink-3); font-weight: 600; background: var(--surface-2); }
 .ctable .field { padding: 4px 8px; }
+.tgrid tfoot .btn { padding: 2px 8px; font-size: 12px; }
 .tlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 7px 12px; font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--line); }
 .tlegend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
 .tasks-log summary { padding: 7px 12px; font-size: 12px; color: var(--ink-2); cursor: pointer; border-top: 1px solid var(--line); }
@@ -476,9 +477,8 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
         <button class="btn primary" type="submit">Add</button>
       </form>
       <div id="tempo"></div>
-      <div class="tlegend"><span><i style="background:var(--ok)"></i>Ticket work</span><span><i style="background:var(--accent)"></i>Meeting</span><span>Blue edge = your edit, kept on redraft</span></div>
+      <div class="tlegend"><span><i style="background:var(--ok)"></i>Ticket work</span><span><i style="background:var(--accent)"></i>Meeting</span><span>Blue edge = your edit, kept on redraft</span><span>Log a day: click <b>Log</b> twice, then Allow each Jira prompt</span></div>
       <details class="tasks-log" id="tempo-asks-wrap" hidden><summary id="tempo-asks-sum">Requests</summary><ul class="rows" id="tempo-asks"></ul></details>
-      <div class="logbar" id="logbar"><span class="msg" id="log-msg"></span><span class="spacer"></span><button class="btn" type="button" id="log-cancel" hidden>Cancel</button><button class="btn primary" type="button" id="log-now">Log to Tempo</button></div>
       </div>
       <div id="tsub-common" hidden>
         <table class="ctable"><thead><tr><th>Ticket</th><th>Name</th><th>Hours / day</th><th></th></tr></thead><tbody id="common-list"></tbody></table>
@@ -1040,7 +1040,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     const tu = tempoUrl(tempoWeek), open = $("#tw-open"); open.hidden = !tu; if (tu) open.href = tu;
     if (!doc) {
       el.innerHTML = '<div class="empty">No timesheet for this week. Claude drafts it at 9 AM, or run <code>/dev-dash:tempo</code>. <button class="btn" type="button" data-tact="start">Start empty week</button></div>';
-      $("#tw-total").hidden = true; $("#tw-status").textContent = ""; renderCommon(); renderAsks(); renderLogBar(); return;
+      $("#tw-total").hidden = true; $("#tw-status").textContent = ""; renderCommon(); renderAsks();  return;
     }
     const rows = arr(doc.rows), logged = doc.logged || {}, approved = doc.approved || {}, target = +doc.target || TARGET;
     const dayTot = (d) => rows.reduce((s, r) => s + hr(r, d), 0);
@@ -1063,12 +1063,12 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
       return '<td class="num' + col(d) + '"><span class="dt">' + (!logged[d] && Math.abs(diff) >= 0.01 ? '<button class="fill" type="button" data-tact="fill" data-day="' + d + '" title="Fill to ' + target + 'h: spreads the difference over this day&#39;s tickets">⤢</button>' : "") +
         '<span class="chip mono ' + cls + '" title="' + (diff ? (diff < 0 ? fmtH(-diff) + " short" : fmtH(diff) + " over") : "On target") + '">' + fmtH(t) + "</span></span></td>";
     }).join("") + "<td></td><td></td></tr><tr><th>Log</th>" + days.map((d) => '<td class="num' + col(d) + '">' + (logged[d] ? '<span class="chip ok" title="' + esc(arr(logged[d].worklogs).map((w) => w.key + " " + fmtH(w.hours)).join("\n")) + '">✓ Logged</span>'
-      : '<label class="appr"><input type="checkbox" data-tact="approve" data-day="' + d + '"' + (approved[d] ? " checked" : "") + "> Approve</label>") + "</td>").join("") + "<td></td><td></td></tr></tfoot>";
+      : dayLogBtn(d, dayTot(d), today)) + "</td>").join("") + "<td></td><td></td></tr></tfoot>";
     el.innerHTML = '<div class="tgrid-wrap"><table class="tgrid">' + head + "<tbody>" + body + "</tbody>" + foot + "</table></div>";
     const tt = $("#tw-total"); tt.hidden = false; tt.textContent = fmtH(wk) + " / " + target * 5 + "h"; tt.className = "chip mono " + (Math.abs(wk - target * 5) < 0.01 ? "ok" : "warn");
     const nA = days.filter((d) => approved[d] && !logged[d]).length, nL = days.filter((d) => logged[d]).length;
     $("#tw-status").textContent = [nL ? nL + " logged" : "", nA ? nA + " approved, logs at 9 AM" : "", !nL && !nA && doc.draftedAt ? "Draft · " + ago(doc.draftedAt) : ""].filter(Boolean).join(" · ");
-    renderCommon(); renderAsks(); renderLogBar();
+    renderCommon(); renderAsks(); 
   }
   function saveTempo(patch) {
     const doc = tempoDoc(); if (!db || !doc) return toast("Open this dashboard in Claude to edit your timesheet");
@@ -1112,6 +1112,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
   $("#tempo").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tact]"); if (!b) return;
     const act = b.dataset.tact;
+    if (act === "logday") { const d = b.dataset.day; if (armedDays.has(d)) { armedDays.delete(d); logDay(d); } else { armedDays.add(d); renderTempo(); setTimeout(() => { if (armedDays.delete(d)) renderTempo(); }, 6000); } return; }
     if (act === "fill") fillDay(b.dataset.day);
     else if (act === "start") {
       if (!db) return toast("Open this dashboard in Claude to start a timesheet");
@@ -1378,45 +1379,51 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     } finally { refreshing = false; btns.forEach((b) => (b.disabled = false)); }
   }
 
-  /* ---------- Log to Tempo: writes Jira worklogs (Tempo reads them). All 5 days approved, confirm first, duplicate-safe. ---------- */
-  let logArmed = false, logging = false;
+  /* ---------- Log a day to Tempo (Jira worklogs, which Tempo reads), straight from the page.
+     Reads (duplicate check) run in parallel without prompts; writes run in parallel, so claude.ai's
+     per-write approvals arrive together and the viewer clicks Allow on each. ---------- */
+  const armedDays = new Set(), loggingDays = new Set();
   const tzOff = (d) => { const o = -d.getTimezoneOffset(), a = Math.abs(o); return (o >= 0 ? "+" : "-") + pad(Math.floor(a / 60)) + pad(a % 60); };
   const startedAt = (day, hhmm) => { const [h, m] = String(hhmm || "09:00").split(":").map(Number); const d = parseDay(day); d.setHours(h || 9, m || 0, 0, 0); return day + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":00.000" + tzOff(d); };
-  const findId = (o) => { if (!o || typeof o !== "object") return null; if (o.id != null && (o.timeSpent || o.started || o.issueId || o.worklogId)) return String(o.id); if (o.worklogId) return String(o.worklogId); for (const v of Object.values(o)) { const r = findId(v); if (r) return r; } return null; };
-  function logState() {
-    const doc = tempoDoc(); if (!doc) return { ok: false, msg: "No timesheet for this week." };
-    const days = weekDays(tempoWeek), logged = doc.logged || {}, ap = doc.approved || {}, target = +doc.target || TARGET;
-    const todo = days.filter((d) => !logged[d]);
-    if (!todo.length) return { ok: false, msg: "All 5 days are logged to Tempo.", done: true };
-    const lr = doc.logRequest || null;
-    if (lr && (lr.status === "queued" || lr.status === "working")) return { ok: false, pending: true, msg: lr.status === "working" ? "Claude is logging this week to Tempo now…" : "Queued " + ago(lr.at) + ". Claude logs it to Tempo within the hour." };
-    const missing = todo.filter((d) => !ap[d]);
-    if (missing.length) return { ok: false, msg: "Approve all 5 days to log. Not approved yet: " + missing.map((d) => parseDay(d).toLocaleDateString(undefined, { weekday: "short" })).join(", ") + "." };
-    const rows = arr(doc.rows), tot = (d) => rows.reduce((s, r) => s + hr(r, d), 0), n = todo.reduce((s, d) => s + rows.filter((r) => hr(r, d) > 0).length, 0);
-    const off = todo.filter((d) => Math.abs(tot(d) - target) >= 0.01);
-    return { ok: true, todo, n, hours: todo.reduce((s, d) => s + tot(d), 0), off, failed: lr && lr.status === "failed" ? lr.message || "The last attempt failed." : "" };
+  const findId = (o) => { if (!o || typeof o !== "object") return null; if (o.id != null && (o.timeSpent || o.started || o.issueId)) return String(o.id); for (const v of Object.values(o)) { const r = findId(v); if (r) return r; } return null; };
+  function dayLogBtn(d, t, today) {
+    if (d > today) return '<span class="muted">–</span>';
+    if (loggingDays.has(d)) return '<span class="chip acc">Logging…</span>';
+    if (!t) return '<span class="muted">–</span>';
+    const on = armedDays.has(d);
+    return '<button class="btn' + (on ? " primary" : "") + '" type="button" data-tact="logday" data-day="' + d + '" title="Log this day to Jira/Tempo">' + (on ? "Log " + fmtH(t) + "?" : "Log") + "</button>";
   }
-  function renderLogBar() {
-    const bar = $("#logbar"), st = logState(), btn = $("#log-now"), msg = $("#log-msg"), cancel = $("#log-cancel");
-    if (logging) return;
-    bar.classList.toggle("confirm", logArmed && st.ok); cancel.hidden = !(logArmed && st.ok);
-    if (!st.ok) { logArmed = false; btn.disabled = true; btn.textContent = st.done ? "✓ Logged" : st.pending ? "Queued…" : "Log to Tempo"; msg.textContent = st.msg; return; }
-    btn.disabled = !db;
-    if (logArmed) {
-      msg.textContent = "Log " + fmtH(st.hours) + " to Jira/Tempo as " + st.n + " worklogs for " + st.todo.length + " days? Claude does it in the cloud within the hour. It can't be undone from here." + (st.off.length ? " Not at 8h: " + st.off.map((d) => parseDay(d).toLocaleDateString(undefined, { weekday: "short" })).join(", ") + "." : "");
-      btn.textContent = "Yes, log " + fmtH(st.hours);
-    } else { msg.textContent = (st.failed ? "Last try failed: " + st.failed + " · " : "") + "All days approved · " + fmtH(st.hours) + " ready to log"; btn.textContent = st.failed ? "Try again" : "Log to Tempo"; }
+  async function logDay(d) {
+    const doc = tempoDoc(), wk = tempoWeek, cid = tset().cloudId, me = tset().jiraAccountId;
+    if (!doc || !db) return toast("Open this dashboard in Claude to log");
+    if (!mcp) return toast("Connectors aren't available in this view");
+    if (!cid) return toast("No Jira cloudId in settings/tempo");
+    if ((doc.logged || {})[d]) return;
+    const rows = arr(doc.rows).filter((r) => hr(r, d) > 0); if (!rows.length) return toast("Nothing to log that day");
+    const label = parseDay(d).toLocaleDateString(undefined, { weekday: "short" });
+    loggingDays.add(d); renderTempo();
+    const meets = arr(doc.meetings).filter((m) => m.date === d && m.start); let cursor = 9 * 60;
+    const plan = rows.map((r) => { const m = r.kind === "meeting" ? meets.find((x) => x.key === r.key) : null; let at; if (m) at = m.start; else { at = pad(Math.floor(cursor / 60)) + ":" + pad(cursor % 60); cursor += Math.round(hr(r, d) * 60); } return { r, at }; });
+    const day0 = parseDay(d).getTime();
+    const existing = await Promise.all(plan.map((p) => call(CX.jira, "executeRead", { name: "listJiraIssueWorklogs", cloudId: cid, inputs: { issueIdOrKey: p.r.key, startedAfter: day0, startedBefore: day0 + 86400000 } })
+      .then((x) => { const pl = x.payload || {}; return arr((pl.data || pl).worklogs).filter((w) => me && w.author && w.author.accountId === me); }).catch(() => [])));
+    const results = await Promise.allSettled(plan.map((p, i) => existing[i].length
+      ? Promise.resolve({ key: p.r.key, id: String(existing[i][0].id), hours: hr(p.r, d), existing: true })
+      : mcp.callTool(CX.jira, "executeWrite", { name: "addOrEditJiraIssueWorklog", cloudId: cid, inputs: { issueIdOrKey: p.r.key, timeSpent: fmtH(hr(p.r, d)), started: startedAt(d, p.at), comment: p.r.comment || p.r.summary || "" } }, { cache: false })
+          .then((res) => ({ key: p.r.key, id: findId(res.payload) || "", hours: hr(p.r, d) }))));
+    loggingDays.delete(d);
+    const ok = results.filter((x) => x.status === "fulfilled").map((x) => x.value), bad = results.filter((x) => x.status === "rejected");
+    if (!bad.length) {
+      const logged = { ...((tempoDoc() || {}).logged || {}), [d]: { at: new Date().toISOString(), by: "page", worklogs: ok } };
+      S.tempo.set(wk, { ...tempoDoc(), logged }); renderTempo(); updateBadges();
+      write("tempo/" + wk, () => db.doc("tempo/" + wk).update({ logged, updatedAt: new Date().toISOString() }));
+      toast(label + " logged: " + ok.filter((x) => !x.existing).length + " worklogs" + (ok.some((x) => x.existing) ? " (" + ok.filter((x) => x.existing).length + " were already there)" : ""));
+    } else {
+      renderTempo();
+      const e = bad[0].reason, declined = e && (e.code === "approval_required" || e.code === "cancelled");
+      toast(label + ": " + ok.length + " of " + plan.length + " logged. " + (declined ? "Some approvals were declined." : errText(e, CX.jira)) + " Click Log again to finish; done ones are skipped.");
+    }
   }
-  function doLog() {
-    const st = logState(); if (!st.ok || !db) return;
-    const wk = tempoWeek, req = { status: "queued", at: new Date().toISOString(), days: st.todo, hours: st.hours, worklogs: st.n };
-    logArmed = false;
-    S.tempo.set(wk, { ...tempoDoc(), logRequest: req }); renderTempo();
-    write("tempo/" + wk, () => db.doc("tempo/" + wk).update({ logRequest: req, updatedAt: req.at }));
-    toast("Queued. Claude logs it to Tempo within the hour.");
-  }
-  $("#log-now").addEventListener("click", () => { if (!logArmed) { logArmed = true; renderLogBar(); } else doLog(); });
-  $("#log-cancel").addEventListener("click", () => { logArmed = false; renderLogBar(); });
 
   /* ---------- navigation ---------- */
   function hiddenPRs() { return new Set(arr(S.prPrefs && S.prPrefs.hidden).map(String)); }
