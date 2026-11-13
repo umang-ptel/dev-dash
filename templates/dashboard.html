@@ -1009,7 +1009,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     const today = isoDay(new Date()), t = +doc.target || TARGET, logged = doc.logged || {};
     return weekDays(thisWeek()).filter((d) => d <= today && !logged[d] && Math.abs(arr(doc.rows).reduce((s, r) => s + hr(r, d), 0) - t) >= 0.01).length;
   }
-  const tempoUrl = (wk) => { const site = (S.tempoSettings && S.tempoSettings.site) || (S.jira && S.jira.site) || ""; return site ? site.replace(/\/$/, "") + "/plugins/servlet/ac/io.tempo.jira/tempo-app#!/my-work/week?type=TIME&date=" + wk : ""; };
+  const tempoUrl = (wk) => { const site = (S.tempoSettings && S.tempoSettings.site) || (S.jira && S.jira.site) || ""; return site ? site.replace(/\/$/, "") + "/plugins/servlet/ac/io.tempo.jira/tempo-app#!/my-work/week?date=" + wk + "&type=LIST" : ""; };
   function renderTempo() {
     const el = $("#tempo"), a = document.activeElement;
     if (el.contains(a) && /INPUT/.test(a.tagName) && a.type !== "checkbox") { tempoPending = true; return; }
