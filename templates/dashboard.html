@@ -277,40 +277,58 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
 .ref-titles b { font-weight: 500; font-size: 11px; color: var(--ink-2); margin-right: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-/* tempo */
-.tw { display: inline-flex; align-items: center; gap: 2px; }
-.tw-label { font-size: 12.5px; color: var(--ink-2); padding: 0 6px; white-space: nowrap; }
-.tgrid-wrap { overflow-x: auto; }
-.tgrid { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 780px; }
-.tgrid th, .tgrid td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-.tgrid thead th { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--ink-3); background: var(--surface-2); white-space: nowrap; }
-.tgrid tfoot th, .tgrid tfoot td { border-bottom: 0; background: var(--surface-2); }
-.tgrid tfoot th { font-size: 12px; color: var(--ink-2); }
+/* tempo: compact weekly grid */
+.tbar { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.tw { display: inline-flex; align-items: center; gap: 0; }
+.tw .btn { padding: 3px 8px; }
+.tw-label { font-weight: 600; font-size: 13.5px; padding: 0 4px; white-space: nowrap; }
+.tbar .btn { padding: 3px 9px; font-size: 12.5px; }
+.tbar .hint { font-size: 12px; }
+.task { display: flex; gap: 6px; padding: 8px 12px 6px; }
+.task .field { flex: 1; min-width: 0; padding: 5px 9px; font-size: 13px; }
+.task .btn { padding: 4px 12px; }
+.quick { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 0 12px 8px; font-size: 12px; color: var(--ink-3); }
+.qchip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 1px 9px; font-size: 12px; cursor: pointer; color: var(--ink-2); white-space: nowrap; }
+.qchip:hover { border-color: var(--accent); color: var(--accent); }
+.qchip.on { background: var(--surface-2); color: var(--ink-3); border-color: transparent; }
+.qchip.main { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.tgrid-wrap { overflow-x: auto; border-top: 1px solid var(--line); }
+.tgrid { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+.tgrid th, .tgrid td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.tgrid th:first-child, .tgrid td:first-child { padding-left: 12px; }
+.tgrid thead th { font-size: 11.5px; font-weight: 600; color: var(--ink-3); background: var(--surface-2); white-space: nowrap; padding-block: 6px; }
+.tgrid tfoot td, .tgrid tfoot th { background: var(--surface-2); border-bottom: 0; }
+.tgrid tfoot th { font-size: 12px; font-weight: 600; color: var(--ink-2); }
 .tgrid .num { text-align: right; }
-.tgrid .is-today { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+.tgrid .tot { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.tgrid .is-today { background: color-mix(in srgb, var(--accent-soft) 50%, transparent); }
 .tgrid thead .is-today { color: var(--accent); }
-.tk { min-width: 260px; }
-.tk .row-top { gap: 6px; align-items: center; }
-.ts { font-size: 12.5px; color: var(--ink-2); margin: 2px 0 4px; overflow-wrap: anywhere; }
-.tc { width: 100%; border: 1px solid transparent; background: transparent; border-radius: 5px; padding: 3px 6px; margin-left: -6px; font-size: 12px; color: var(--ink-3); }
+.tk { max-width: 340px; min-width: 200px; }
+.tk-top { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.tk-top .ref-link { flex: none; }
+.ts { font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tc { display: block; width: 100%; border: 1px solid transparent; background: transparent; border-radius: 4px; padding: 0 4px; margin-left: -5px; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tc:hover { border-color: var(--line); }
 .tc:focus { outline: none; border-color: var(--accent); color: var(--ink); background: var(--surface); }
-.hcell { width: 60px; text-align: right; border: 1px solid transparent; background: var(--surface-2); border-radius: 5px; padding: 4px 6px; font-size: 13px; }
-.hcell:hover { border-color: var(--line); }
-.hcell:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--surface); }
+.dot-k { width: 6px; height: 6px; border-radius: 50%; flex: none; align-self: center; background: var(--ok); }
+.dot-k.meeting { background: var(--accent); } .dot-k.manual { background: var(--ink-3); }
+.hcell { width: 46px; text-align: right; border: 1px solid transparent; background: transparent; border-radius: 4px; padding: 3px 5px; font-size: 13px; }
+.hcell:hover { border-color: var(--line); background: var(--surface); }
+.hcell:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); background: var(--surface); }
 .hcell.pinned { box-shadow: inset 2px 0 0 var(--accent); }
-.hcell[disabled] { background: transparent; color: var(--ink-2); }
-.daytot { display: grid; gap: 4px; justify-items: end; }
-.daytot .btn { padding: 2px 7px; font-size: 12px; }
-.appr { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
-.appr input { accent-color: var(--accent); margin: 0; }
-.mtg { list-style: none; margin: 0; padding: 4px 0; }
-.mtg li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 8px; padding: 6px 14px; font-size: 13px; align-items: baseline; }
-.mtg .when { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
-.mtg .day { padding: 8px 14px 2px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 600; display: block; }
-.tadd { display: grid; gap: 8px; padding: 12px 14px; }
-.tadd .r { display: flex; gap: 8px; flex-wrap: wrap; }
-.tadd .r .field { flex: 1; min-width: 120px; }
+.hcell:placeholder-shown { color: var(--ink-3); }
+.hcell[disabled] { color: var(--ink-2); }
+.rm { border: 0; background: transparent; color: var(--ink-3); cursor: pointer; padding: 2px 6px; border-radius: 4px; visibility: hidden; }
+.tgrid tbody tr:hover .rm, .rm:focus-visible { visibility: visible; }
+.rm:hover { color: var(--bad); background: var(--bad-soft); }
+.dt { display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end; }
+.fill { border: 0; background: transparent; cursor: pointer; color: var(--accent); font-size: 12px; padding: 0 2px; }
+.appr { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.appr input { accent-color: var(--ok); margin: 0; }
+.tlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 7px 12px; font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--line); }
+.tlegend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+.tasks-log summary { padding: 7px 12px; font-size: 12px; color: var(--ink-2); cursor: pointer; border-top: 1px solid var(--line); }
+.tasks-log .rows > li { padding: 6px 12px; }
 </style>
 
 <header class="top">
@@ -425,38 +443,29 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
   <!-- TEMPO: the week's timesheet. Claude drafts it, you edit and approve, Claude logs approved days to Jira/Tempo. -->
   <section class="view" data-view="tempo" aria-label="Tempo" hidden>
     <section class="panel">
-      <div class="ph">
-        <h2>Timesheet</h2>
+      <div class="tbar">
         <div class="tw" aria-label="Week">
           <button class="btn ghost" type="button" data-tw="-1" aria-label="Previous week">‹</button>
           <span class="tw-label" id="tw-label"></span>
           <button class="btn ghost" type="button" data-tw="1" aria-label="Next week">›</button>
-          <button class="btn ghost" type="button" data-tw="0" id="tw-now" hidden>This week</button>
         </div>
-        <span class="spacer"></span>
+        <button class="btn ghost" type="button" data-tw="0" id="tw-now" hidden>This week</button>
+        <span class="chip mono" id="tw-total"></span>
         <span class="muted hint" id="tw-status"></span>
-        <button class="btn" id="copy-tempo" type="button" title="Paste into Claude Code to log your approved days"><span class="mono">/dev-dash:tempo log</span> Copy</button>
+        <span class="spacer"></span>
+        <a class="btn" id="tw-open" href="#" target="_blank" rel="noopener" title="Open this week in Tempo">Open in Tempo ↗</a>
+        <button class="btn ghost" id="copy-tempo" type="button" title="Copies /dev-dash:tempo log. Paste it into Claude Code to log approved days now instead of at 9 AM.">Log now</button>
       </div>
+      <form class="task" id="tempo-ask" autocomplete="off">
+        <label class="sr" for="ta-text">Tell Claude what to add or change</label>
+        <input class="field" id="ta-text" placeholder="Tell Claude what to add or change, e.g. “1h Estimation on Tuesday” or “move 2h from 16597 to 16593 on Wed”" maxlength="500">
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <div class="quick" id="tempo-common"></div>
       <div id="tempo"></div>
+      <div class="tlegend"><span><i style="background:var(--ok)"></i>Ticket work</span><span><i style="background:var(--accent)"></i>Meeting</span><span>Blue edge = your edit, kept on redraft</span><span>Tick <b>Approve</b> and Claude logs that day at 9 AM</span></div>
+      <details class="tasks-log" id="tempo-asks-wrap" hidden><summary id="tempo-asks-sum">Requests</summary><ul class="rows" id="tempo-asks"></ul></details>
     </section>
-    <div class="duo">
-      <section class="panel" aria-labelledby="h-mtg">
-        <div class="ph"><h2 id="h-mtg">Teams meetings</h2></div>
-        <div id="tempo-meetings"></div>
-      </section>
-      <section class="panel" aria-labelledby="h-tadd">
-        <div class="ph"><h2 id="h-tadd">Add a row</h2></div>
-        <form class="tadd" id="tempo-add" autocomplete="off">
-          <div class="r">
-            <label class="sr" for="ta-key">Jira key</label><input class="field mono" id="ta-key" placeholder="XR2PD-12345" maxlength="20">
-            <label class="sr" for="ta-sum">Summary</label><input class="field" id="ta-sum" placeholder="Summary (optional)" maxlength="200">
-            <button class="btn primary" type="submit">Add</button>
-          </div>
-          <p class="hint muted">Then type hours into the grid. <code>1.5</code>, <code>1h 30m</code>, <code>90m</code> and <code>1:30</code> all work.</p>
-        </form>
-      </section>
-    </div>
-    <p class="hint muted">Claude drafts each day to 8h from your Teams meetings, commits, PRs and ticket moves. Any cell you change gets a blue edge, and Claude keeps it on the next draft. Tick <b>Approve</b> under a day, and Claude logs it to Jira/Tempo on the next 9 AM run, or when you paste <span class="mono">/dev-dash:tempo log</span>.</p>
   </section>
 
   <!-- BRIEFING -->
@@ -999,46 +1008,47 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     const today = isoDay(new Date()), t = +doc.target || TARGET, logged = doc.logged || {};
     return weekDays(thisWeek()).filter((d) => d <= today && !logged[d] && Math.abs(arr(doc.rows).reduce((s, r) => s + hr(r, d), 0) - t) >= 0.01).length;
   }
+  const tempoUrl = (wk) => { const site = (S.tempoSettings && S.tempoSettings.site) || (S.jira && S.jira.site) || ""; return site ? site.replace(/\/$/, "") + "/plugins/servlet/ac/io.tempo.jira/tempo-app#!/my-work/week?type=TIME&date=" + wk : ""; };
   function renderTempo() {
     const el = $("#tempo"), a = document.activeElement;
     if (el.contains(a) && /INPUT/.test(a.tagName) && a.type !== "checkbox") { tempoPending = true; return; }
     tempoPending = false;
     const days = weekDays(tempoWeek), today = isoDay(new Date()), doc = tempoDoc(), idx = refIndex();
-    $("#tw-label").textContent = "Week of " + parseDay(tempoWeek).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    const fri = parseDay(days[4]), mon = parseDay(days[0]);
+    $("#tw-label").textContent = mon.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " – " + fri.toLocaleDateString(undefined, mon.getMonth() === fri.getMonth() ? { day: "numeric" } : { month: "short", day: "numeric" });
     $("#tw-now").hidden = tempoWeek === thisWeek();
+    const tu = tempoUrl(tempoWeek), open = $("#tw-open"); open.hidden = !tu; if (tu) open.href = tu;
     if (!doc) {
-      el.innerHTML = '<div class="empty">No timesheet for this week yet. Run <code>/dev-dash:tempo</code> in Claude Code to draft it from your tickets, commits and Teams meetings, or <button class="btn" type="button" data-tact="start">start an empty week</button>.</div>';
-      $("#tempo-meetings").innerHTML = '<div class="empty">Meetings from your Outlook calendar appear with the draft.</div>';
-      $("#tw-status").textContent = ""; return;
+      el.innerHTML = '<div class="empty">No timesheet for this week. Claude drafts it at 9 AM, or run <code>/dev-dash:tempo</code>. <button class="btn" type="button" data-tact="start">Start empty week</button></div>';
+      $("#tw-total").hidden = true; $("#tw-status").textContent = ""; renderCommon(); renderAsks(); return;
     }
     const rows = arr(doc.rows), logged = doc.logged || {}, approved = doc.approved || {}, target = +doc.target || TARGET;
     const dayTot = (d) => rows.reduce((s, r) => s + hr(r, d), 0);
     const col = (d) => (d === today ? " is-today" : "");
-    const head = '<thead><tr><th scope="col">Ticket</th>' + days.map((d) => '<th scope="col" class="num' + col(d) + '">' + esc(parseDay(d).toLocaleDateString(undefined, { weekday: "short", day: "numeric" })) + "</th>").join("") + '<th scope="col" class="num">Total</th><th><span class="sr">Remove</span></th></tr></thead>';
+    const head = "<thead><tr><th>Ticket</th>" + days.map((d) => '<th class="num' + col(d) + '">' + esc(parseDay(d).toLocaleDateString(undefined, { weekday: "short", day: "numeric" })) + "</th>").join("") + '<th class="num">Total</th><th></th></tr></thead>';
     const body = rows.map((r) => {
-      const info = idx.get(String(r.key || "").toUpperCase()), id = esc(r.id);
+      const info = idx.get(String(r.key || "").toUpperCase()), id = esc(r.id), sum = r.summary || (info && info.title) || "";
       const url = r.url || (info && info.url) || (r.key && S.jira && S.jira.site ? S.jira.site + "/browse/" + r.key : "");
-      const [kl, kc] = KIND[r.kind] || KIND.dev, locked = days.some((d) => logged[d] && hr(r, d));
-      return '<tr data-row="' + id + '"><td class="tk"><div class="row-top">' + (url ? '<a class="ref-link" href="' + esc(safeUrl(url)) + '" target="_blank" rel="noopener">' + esc(r.key) + "</a>" : '<span class="ref">' + esc(r.key || "No key") + "</span>") + '<span class="chip ' + kc + '">' + kl + "</span></div>" +
-        '<div class="ts">' + esc(r.summary || (info && info.title) || "") + "</div>" +
-        '<label class="sr" for="tc-' + id + '">Worklog description</label><input class="tc" id="tc-' + id + '" data-tf="comment" value="' + esc(r.comment || "") + '" placeholder="Worklog description" maxlength="500"></td>' +
-        days.map((d) => { const pin = r.pinned && r.pinned[d]; return '<td class="num' + col(d) + '"><input class="hcell mono' + (pin ? " pinned" : "") + '" data-day="' + d + '" value="' + esc(fmtIn(hr(r, d))) + '" inputmode="decimal" aria-label="' + esc((r.key || "Row") + ", " + parseDay(d).toLocaleDateString(undefined, { weekday: "long" })) + '"' + (logged[d] ? " disabled" : "") + (pin ? ' title="You set this. Claude keeps it when it redrafts."' : "") + "></td>"; }).join("") +
-        '<td class="num mono">' + fmtH(days.reduce((s, d) => s + hr(r, d), 0)) + "</td><td>" + (locked ? "" : '<button class="btn ghost danger" type="button" data-tact="del" aria-label="Remove ' + esc(r.key || "row") + '">✕</button>') + "</td></tr>";
-    }).join("") || '<tr><td colspan="8" class="empty">No rows yet. Add a ticket below, or run <code>/dev-dash:tempo</code> to draft the week.</td></tr>';
+      const locked = days.some((d) => logged[d] && hr(r, d)), kind = r.kind === "meeting" ? "meeting" : r.kind === "manual" ? "manual" : "dev";
+      return '<tr data-row="' + id + '"><td class="tk"><div class="tk-top"><span class="dot-k ' + kind + '" title="' + (kind === "meeting" ? "Meeting" : kind === "manual" ? "Added by you" : "Ticket work") + '"></span>' +
+        (url ? '<a class="ref-link" href="' + esc(safeUrl(url)) + '" target="_blank" rel="noopener">' + esc(r.key) + "</a>" : '<span class="ref">' + esc(r.key || "") + "</span>") +
+        '<span class="ts" title="' + esc(sum) + '">' + esc(sum) + "</span></div>" +
+        '<label class="sr" for="tc-' + id + '">Worklog description</label><input class="tc" id="tc-' + id + '" data-tf="comment" value="' + esc(r.comment || "") + '" placeholder="Add a worklog description" title="' + esc(r.comment || "Worklog description") + '" maxlength="500"></td>' +
+        days.map((d) => { const pin = r.pinned && r.pinned[d]; return '<td class="num' + col(d) + '"><input class="hcell mono' + (pin ? " pinned" : "") + '" data-day="' + d + '" value="' + esc(fmtIn(hr(r, d))) + '" placeholder="·" inputmode="decimal" aria-label="' + esc((r.key || "Row") + ", " + parseDay(d).toLocaleDateString(undefined, { weekday: "long" })) + '"' + (logged[d] ? " disabled" : "") + (pin ? ' title="Your edit. Claude keeps it."' : "") + "></td>"; }).join("") +
+        '<td class="num tot">' + fmtH(days.reduce((s, d) => s + hr(r, d), 0)) + "</td><td>" + (locked ? "" : '<button class="rm" type="button" data-tact="del" title="Remove row" aria-label="Remove ' + esc(r.key || "row") + '">✕</button>') + "</td></tr>";
+    }).join("") || '<tr><td colspan="8" class="empty">No rows yet. Click a ticket above or tell Claude what to add.</td></tr>';
     const wk = days.reduce((s, d) => s + dayTot(d), 0);
-    const foot = '<tfoot><tr><th scope="row">Day total</th>' + days.map((d) => {
+    const foot = "<tfoot><tr><th>Total</th>" + days.map((d) => {
       const t = dayTot(d), diff = q4(t - target), cls = Math.abs(diff) < 0.01 ? "ok" : diff < 0 ? "warn" : "bad";
-      const st = logged[d] ? '<span class="chip ok" title="' + esc(arr(logged[d].worklogs).map((w) => w.key + " " + fmtH(w.hours)).join("\n")) + '">✓ Logged</span>'
-        : '<label class="appr"><input type="checkbox" data-tact="approve" data-day="' + d + '"' + (approved[d] ? " checked" : "") + "> Approve</label>";
-      return '<td class="num' + col(d) + '"><div class="daytot"><span class="chip mono ' + cls + '">' + fmtH(t) + "</span>" +
-        (!logged[d] && Math.abs(diff) >= 0.01 ? '<button class="btn ghost" type="button" data-tact="fill" data-day="' + d + '" title="Spread the difference over this day\'s ticket rows">Fill to ' + target + "h</button>" : "") + st + "</div></td>";
-    }).join("") + '<td class="num"><span class="chip mono ' + (Math.abs(wk - target * 5) < 0.01 ? "ok" : "warn") + '">' + fmtH(wk) + " / " + target * 5 + "h</span></td><td></td></tr></tfoot>";
+      return '<td class="num' + col(d) + '"><span class="dt">' + (!logged[d] && Math.abs(diff) >= 0.01 ? '<button class="fill" type="button" data-tact="fill" data-day="' + d + '" title="Fill to ' + target + 'h: spreads the difference over this day&#39;s tickets">⤢</button>' : "") +
+        '<span class="chip mono ' + cls + '" title="' + (diff ? (diff < 0 ? fmtH(-diff) + " short" : fmtH(diff) + " over") : "On target") + '">' + fmtH(t) + "</span></span></td>";
+    }).join("") + "<td></td><td></td></tr><tr><th>Log</th>" + days.map((d) => '<td class="num' + col(d) + '">' + (logged[d] ? '<span class="chip ok" title="' + esc(arr(logged[d].worklogs).map((w) => w.key + " " + fmtH(w.hours)).join("\n")) + '">✓ Logged</span>'
+      : '<label class="appr"><input type="checkbox" data-tact="approve" data-day="' + d + '"' + (approved[d] ? " checked" : "") + "> Approve</label>") + "</td>").join("") + "<td></td><td></td></tr></tfoot>";
     el.innerHTML = '<div class="tgrid-wrap"><table class="tgrid">' + head + "<tbody>" + body + "</tbody>" + foot + "</table></div>";
+    const tt = $("#tw-total"); tt.hidden = false; tt.textContent = fmtH(wk) + " / " + target * 5 + "h"; tt.className = "chip mono " + (Math.abs(wk - target * 5) < 0.01 ? "ok" : "warn");
     const nA = days.filter((d) => approved[d] && !logged[d]).length, nL = days.filter((d) => logged[d]).length;
-    $("#tw-status").textContent = [doc.draftedAt ? "Drafted " + ago(doc.draftedAt) : "", nA ? nA + " approved, waiting to log" : "", nL ? nL + " logged" : ""].filter(Boolean).join(" · ");
-    const ms = arr(doc.meetings);
-    $("#tempo-meetings").innerHTML = ms.length ? '<ul class="mtg">' + days.map((d) => { const xs = ms.filter((m) => m.date === d); return xs.length ? '<li style="display:block;padding:0"><span class="day">' + esc(parseDay(d).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })) + "</span></li>" + xs.map((m) => '<li><span class="when">' + esc(m.start || "") + " · " + fmtH(m.hours) + '</span><span>' + esc(m.subject) + '</span><span class="ref">' + esc(m.key || "") + "</span></li>").join("") : ""; }).join("") + "</ul>"
-      : '<div class="empty">No Teams meetings this week.</div>';
+    $("#tw-status").textContent = [nL ? nL + " logged" : "", nA ? nA + " approved, logs at 9 AM" : "", !nL && !nA && doc.draftedAt ? "Draft · " + ago(doc.draftedAt) : ""].filter(Boolean).join(" · ");
+    renderCommon(); renderAsks();
   }
   function saveTempo(patch) {
     const doc = tempoDoc(); if (!db || !doc) return toast("Open this dashboard in Claude to edit your timesheet");
@@ -1091,15 +1101,89 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
       saveTempo({ rows: cloneRows().filter((r) => r.id !== b.closest("tr").dataset.row) });
     }
   });
-  $("#tempo-add").addEventListener("submit", (e) => {
+  /* Common tickets: settings/tempo.common (Claude keeps it from the user's config), else these defaults. */
+  const COMMON = [
+    { key: "XR2PD-15957", summary: "Daily Standup" }, { key: "XR2PD-15959", summary: "Estimation Meeting" },
+    { key: "XR2PD-15956", summary: "Sprint Planning" }, { key: "XR2PD-15954", summary: "Retro" },
+    { key: "XR2PD-15955", summary: "Demo" }, { key: "XR2PD-13969", summary: "Meetings/Walkthroughs" },
+  ];
+  const commonList = () => { const c = arr(S.tempoSettings && S.tempoSettings.common); return c.length ? c : COMMON; };
+  function renderCommon() {
+    const doc = tempoDoc(), on = new Set(arr(doc && doc.rows).map((r) => r.key)), main = S.tempoSettings && S.tempoSettings.mainTicket;
+    const list = commonList().slice(); if (main && !list.some((c) => c.key === main)) list.unshift({ key: main, summary: (refIndex().get(main) || {}).title || "Main ticket" });
+    $("#tempo-common").innerHTML = "<span>Quick add:</span>" + list.map((c) => '<button class="qchip' + (c.key === main ? " main" : "") + (on.has(c.key) ? " on" : "") + '" type="button" data-common="' + esc(c.key) + '" title="' + esc(c.key + " · " + c.summary + (on.has(c.key) ? " (on this week; click to jump to it)" : "")) + '">' + (on.has(c.key) ? "" : "+ ") + esc(c.summary) + "</button>").join("");
+  }
+  $("#tempo-common").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-common]"); if (!b) return;
+    const k = b.dataset.common, doc = tempoDoc(); if (!doc) return toast("Start the week first");
+    const rows = cloneRows(), hit = rows.find((r) => r.key === k);
+    if (!hit) { const c = commonList().find((x) => x.key === k) || { summary: "" }; rows.push({ id: "a-" + k.toLowerCase(), key: k, summary: c.summary, kind: "manual", hours: {}, pinned: {}, comment: c.summary }); saveTempo({ rows }); }
+    setTimeout(() => { const tr = document.querySelector('#tempo tr[data-row="' + CSS.escape(hit ? hit.id : "a-" + k.toLowerCase()) + '"]'); if (tr) { tr.scrollIntoView({ block: "center", behavior: "smooth" }); const i = tr.querySelector(".hcell:not([disabled])"); if (i) i.focus(); } }, 50);
+  });
+
+  /* Requests: free text. Grid-only edits are applied here by Claude (sample); anything that needs Jira,
+     the calendar or logging is queued and done by Claude Code on the next run. */
+  function renderAsks() {
+    const doc = tempoDoc(), asks = arr(doc && doc.asks).slice().reverse(), ul = $("#tempo-asks");
+    const chip = { applied: ["ok", "Done"], done: ["ok", "Done"], queued: ["warn", "Queued for Claude Code"], working: ["acc", "Working…"], failed: ["bad", "Failed"], undone: ["", "Undone"] };
+    const wrap = $("#tempo-asks-wrap"); wrap.hidden = !asks.length; $("#tempo-asks-sum").textContent = "Requests (" + asks.length + ")" + (asks.some((a) => a.status === "queued") ? " · some wait for Claude Code" : "");
+    if (asks.some((a) => a.status === "working")) wrap.open = true;
+    ul.innerHTML = asks.length ? asks.slice(0, 12).map((a) => { const [c, l] = chip[a.status] || ["", a.status]; return '<li data-ask="' + esc(a.id) + '"><div class="row-top"><span class="row-title">' + esc(a.text) + "</span></div>" +
+      (a.reply ? '<div class="summary">' + esc(a.reply) + "</div>" : "") + '<div class="row-meta"><span class="chip ' + c + '">' + l + "</span><span>" + esc(ago(a.at)) + '</span><span class="spacer"></span>' +
+      (a.status === "applied" && a.prev ? '<button class="btn ghost" type="button" data-aact="undo">Undo</button>' : "") + (a.status === "queued" || a.status === "failed" ? '<button class="btn ghost danger" type="button" data-aact="drop">Remove</button>' : "") + "</div></li>"; }).join("")
+      : '<li class="empty">Ask for any change to this week. Examples: "16593 is my main ticket", "standup is 30m every day", "add 1h Estimation on Tuesday".</li>';
+  }
+  function setAsk(id, patch, extra) {
+    const doc = tempoDoc(); if (!doc) return;
+    saveTempo({ ...(extra || {}), asks: arr(doc.asks).map((a) => (a.id === id ? { ...a, ...patch } : a)) });
+  }
+  async function runAsk(ask) {
+    const doc = tempoDoc(), days = weekDays(tempoWeek), logged = doc.logged || {}, target = +doc.target || TARGET;
+    if (!sample) return setAsk(ask.id, { status: "queued", reply: "Claude Code will do this on the next run, or paste /dev-dash:tempo." });
+    const slim = arr(doc.rows).map((r) => ({ id: r.id, key: r.key, summary: r.summary, kind: r.kind, hours: r.hours, comment: r.comment }));
+    const prompt = "You edit one developer's weekly Jira/Tempo timesheet. Days (Mon-Fri): " + days.join(", ") + ". Target per day: " + target + "h.\n" +
+      "Logged days (read-only, never change): " + (Object.keys(logged).join(", ") || "none") + ".\nMeetings this week: " + JSON.stringify(arr(doc.meetings).map((m) => ({ date: m.date, subject: m.subject, hours: m.hours, key: m.key }))) + "\n" +
+      "Current rows: " + JSON.stringify(slim) + "\n\nRequest: " + JSON.stringify(ask.text) + "\n\n" +
+      'Reply with only JSON: {"action":"apply"|"defer","rows":[every row, same shape],"reply":"one short sentence saying what you changed"}.\n' +
+      "Use apply when you can do it by editing rows. Use defer (omit rows) when it needs anything you do not have: looking up Jira tickets, reading the calendar, logging or deleting worklogs.\n" +
+      "Rules: hours in 0.25 steps; after your change every non-logged day that had hours must still total exactly " + target + "h unless the request says otherwise (rebalance using dev rows, never meeting rows); keep existing ids; a new row gets id \"a-\" + lowercase key and kind \"manual\"; Jira keys look like XR2PD-12345 (a bare number like 16593 means XR2PD-16593); write a short worklog comment for new rows.";
+    setAsk(ask.id, { status: "working" });
+    try {
+      const r = await sample.json(prompt, { cache: false });
+      if (!r || typeof r !== "object") throw { code: "invalid_json" };
+      if (r.action !== "apply" || !Array.isArray(r.rows)) return setAsk(ask.id, { status: "queued", reply: String(r.reply || "Needs Jira or calendar data, so Claude Code will do it on the next run.") });
+      const before = cloneRows(), byId = new Map(before.map((x) => [x.id, x]));
+      const rows = r.rows.filter((x) => x && /^[A-Z][A-Z0-9]{1,9}-\d{1,7}$/.test(String(x.key || "").toUpperCase())).map((x) => {
+        const old = byId.get(x.id) || null, hours = {}, pinned = { ...((old && old.pinned) || {}) };
+        days.forEach((d) => {
+          if (logged[d]) { if (old && hr(old, d)) hours[d] = hr(old, d); return; }
+          const v = q4(Math.min(24, Math.max(0, +((x.hours || {})[d]) || 0)));
+          if (v) hours[d] = v;
+          if (!old || v !== hr(old, d)) pinned[d] = true;
+        });
+        return { ...(old || {}), id: String(x.id || "a-" + String(x.key).toLowerCase()), key: String(x.key).toUpperCase(), summary: String(x.summary || (old && old.summary) || ""), kind: (old && old.kind) || "manual", comment: String(x.comment ?? (old && old.comment) ?? ""), hours, pinned };
+      });
+      if (!rows.length && before.length) throw { code: "empty" };
+      setAsk(ask.id, { status: "applied", reply: String(r.reply || "Done."), prev: before }, { rows });
+    } catch (e) {
+      const c = e && e.code;
+      if (c === "not_granted" || c === "sampling_disabled") { sample = null; return setAsk(ask.id, { status: "queued", reply: "Claude Code will do this on the next run, or paste /dev-dash:tempo." }); }
+      setAsk(ask.id, { status: "queued", reply: "Couldn't apply it here, so Claude Code will do it on the next run." });
+    }
+  }
+  $("#tempo-ask").addEventListener("submit", (e) => {
     e.preventDefault();
-    const k = $("#ta-key").value.trim().toUpperCase(), s = $("#ta-sum").value.trim();
-    if (!/^[A-Z][A-Z0-9]{1,9}-\d{1,7}$/.test(k)) return toast("Use a Jira key like XR2PD-12345");
-    if (!tempoDoc()) return toast("Start the week first");
-    const rows = cloneRows(); if (rows.some((r) => r.key === k)) return toast(k + " is already on this week");
-    const info = refIndex().get(k);
-    rows.push({ id: "m" + Date.now().toString(36), key: k, summary: s || (info && info.title) || "", kind: "manual", hours: {}, pinned: {}, comment: s || (info && info.title) || "" });
-    saveTempo({ rows }); $("#ta-key").value = ""; $("#ta-sum").value = "";
+    const i = $("#ta-text"), text = i.value.trim(); if (!text) return;
+    const doc = tempoDoc(); if (!doc) return toast("Start the week first");
+    const ask = { id: "q" + Date.now().toString(36), text, at: new Date().toISOString(), status: "new" };
+    saveTempo({ asks: [...arr(doc.asks), ask] }); i.value = "";
+    runAsk(ask);
+  });
+  $("#tempo-asks").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-aact]"); if (!b) return;
+    const id = b.closest("[data-ask]").dataset.ask, doc = tempoDoc(), a = arr(doc && doc.asks).find((x) => x.id === id); if (!a) return;
+    if (b.dataset.aact === "undo" && a.prev) setAsk(id, { status: "undone", prev: null }, { rows: a.prev });
+    if (b.dataset.aact === "drop") saveTempo({ asks: arr(doc.asks).filter((x) => x.id !== id) });
   });
   $("#copy-tempo").addEventListener("click", () => copy("/dev-dash:tempo log", "Tempo log command copied"));
 
@@ -1243,6 +1327,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     db.doc("settings/prs").onSnapshot((s) => { if (s.metadata.hasPendingWrites) return; S.prPrefs = s.exists ? s.data() : null; renderPRs(); renderHeader(); updateBadges(); }, () => {});
     document.addEventListener("toggle", (e) => { const d = e.target; if (d.dataset && d.dataset.grp) store.set("grp-" + d.dataset.grp, d.open ? "1" : "0"); }, true);
     ["meta", "github", "jira", "briefing", "extras"].forEach((k) => db.doc("snapshot/" + k).onSnapshot((s) => { S[k] = s.exists ? s.data() : null; settle(s); renderFor(k); }, (e) => { clearTimeout(timer); dbErr(e); }));
+    db.doc("settings/tempo").onSnapshot((s) => { S.tempoSettings = s.exists ? s.data() : null; renderTempo(); }, () => {});
     db.collection("tempo").onSnapshot((q) => { if (q.metadata && q.metadata.hasPendingWrites) return; const m = new Map(); q.docs.forEach((d) => m.set(d.id, d.data())); S.tempo = m; renderFor("tempo"); }, () => {});
     ["todos"].forEach((c) => db.collection(c).onSnapshot((q) => { const m = new Map(); q.docs.forEach((d) => m.set(d.id, d.data())); S[c] = m; settle(q); renderFor(c); }, (e) => { clearTimeout(timer); dbErr(e); }));
     window.claude.use("sample").then((s) => { sample = s || null; renderTodos(); }).catch(() => {});
