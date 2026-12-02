@@ -35,25 +35,30 @@ Load these tools with ToolSearch when needed: `ArtifactData` (db reads and write
    - `gh api user --jq .login` gives `github.login`.
    - `atlassianUserInfo` gives `jira.accountId`.
    - `getAccessibleAtlassianResources` gives `jira.cloudId` and `jira.site`. Use the resource that has the `read:jira-work` scope.
-3. Ask the user once, in a single AskUserQuestion call, about:
-   - the team repos to watch (suggest the repos of their recent PRs from `gh search prs --author=@me --limit 30 --json repository`),
-   - the name of their "Dev Assigned" custom field (the default works for most Jira setups),
-   - their news topics and market watchlist (offer the defaults).
+   Identity always comes from the user's own logins, never from the example config or another developer's values. Their commits, PRs, tickets, worklogs and meetings are all looked up with these ids (`@me` in `gh`, `currentUser()` in JQL, `get_me` in Microsoft 365).
+3. The example config already holds the team's shared values: the Jira site and cloudId, the team repo (`xtiva-x/xcore`), the review chat (PureRewards-Dev), and the Tempo ceremony tickets. Keep them unless the user says otherwise. Ask once, in a single AskUserQuestion call:
+   - whether to watch extra repos besides the team repo (suggest any from `gh search prs --author=@me --limit 30 --json repository` that aren't listed),
+   - whether **Ask for review** should post to the PureRewards-Dev chat (the default) or only copy,
+   - whether they want the News tab (dev news, headlines, markets). If not, turn off `devNews`, `headlines` and `markets` in `config.dashboard.sources`.
 4. Copy `${CLAUDE_PLUGIN_ROOT}/templates/dashboard.html` to `~/.claude/dev-dash/dashboard.html`, the user's own copy that they can customize. Copy it a second time to `~/.claude/dev-dash/dashboard.base.html`, the pristine template it started from, which upgrades need.
 5. Publish the user's copy with the Artifact tool:
    - `file_path`: `~/.claude/dev-dash/dashboard.html`
    - `icon`: "dashboard"
    - `description`: "My PRs, team review queue, sprint board, ideas and dev briefing."
-   - `capabilities`: `{"db": {"rules": [{"path": "", "read": "admin", "write": "admin"}]}, "sample": {}}`
+   - `capabilities`: `{"db": {"rules": [{"path": "", "read": "admin", "write": "admin"}]}, "sample": {}, "mcp": {"servers": [{"server": "Atlassian MCP", "tools": ["searchJiraIssuesUsingJql", "executeRead", "executeWrite", "transitionJiraIssue"]}, {"server": "Microsoft 365", "tools": ["outlook_calendar_search", "teams_list_chats", "read_resource", "get_me", "teams_send_chat_message"]}]}}`. The `mcp` list must name every connector tool the page calls (`call(CX.…, "<tool>")` in the template); keep it in sync.
 
    Only the owner and editors can read or write the data, so sharing the link never leaks it. Save the returned URL as `artifactUrl`.
 6. Write `settings/layout` from `config.dashboard` (see Customize), then run the refresh procedure.
+7. **Optional: PC GitHub sync (Windows only).** The page refreshes Jira, Tempo and the calendar by itself, but it has no GitHub connector. `${CLAUDE_PLUGIN_ROOT}/scripts/gh-refresh.mjs` fills that gap from the user's PC (see "GitHub without a connector" in the README). Offer it; if they decline, GitHub updates only on `/dev-dash:refresh`.
+   - **On Windows** (check the platform, e.g. `process.platform` or `$env:OS`): confirm `node` and `gh` are on PATH, upload an empty `dev-dash-github.json` to their OneDrive with the Microsoft 365 connector, save its ids in `config.github.relay` (`driveId`, `itemId`) and `snapshot/meta.githubRelay.uri` (`file:///<driveId>/<itemId>`), then create the scheduled task and its battery settings with the commands in the README. Point the task at `scripts/gh-refresh-hidden.vbs` under `${CLAUDE_PLUGIN_ROOT}`; give them the path before creating it. Run `node <script> --force` once and check `~/.claude/dev-dash/gh-refresh.log`.
+   - **On macOS or Linux**, the `.vbs` wrapper and `schtasks` don't exist. The script itself is plain Node and should work. Don't guess: tell the user it's untested on their OS, and ask whether they want it scheduled with `cron` or `launchd` (e.g. `*/5 8-18 * * 1-5 node <script>`), or to skip it. If they agree, set it up, run it once, and check the log.
+   - If anything fails (no `gh` login, OneDrive upload refused, the task won't start), stop, tell the user what failed, and ask how to proceed. Never leave a half-configured task.
 
 **Upgrading after a plugin update:**
 1. Diff the new `${CLAUDE_PLUGIN_ROOT}/templates/dashboard.html` against `dashboard.base.html` to see what the template changed.
 2. Apply those changes to the user's `dashboard.html`, keeping the user's own edits. If both changed the same lines, show the conflict and ask.
 3. Copy the new template over `dashboard.base.html`.
-4. Read the artifact with `url` = `artifactUrl`, then publish the user's copy to the same `url` and omit `capabilities`. The data survives.
+4. Read the artifact with `url` = `artifactUrl`, then publish the user's copy to the same `url`. Omit `capabilities`, unless the template now calls a connector tool the stored declaration lacks; then pass the full Setup set. The data survives.
 
 ### Customize (`/dev-dash:customize <what to change>`)
 

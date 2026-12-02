@@ -9,10 +9,11 @@ Everything lives in the artifact's `db` store. Timestamps are ISO 8601 strings w
   "refreshedAt": "2026-11-12T15:40:00Z",
   "trigger": "manual | schedule",
   "sources": { "github": "ok", "jira": "ok", "news": "ok", "markets": "error: no close found" },
-  "reviewAskTemplate": "Hi, can I please get reviews for this PR?\n{url}\nThanks! "
+  "reviewAskTemplate": "Hi, can I please get reviews for this PR?\n{url}\nThanks! ",
+  "reviewChat": { "id": "19:…@thread.v2", "name": "My Team" }
 }
 ```
-The header dot is green when every source is `ok` and the refresh is less than 6h old, amber when it is older, and red when any source is not `ok`. `reviewAskTemplate` comes from the config. The page replaces `{url}` with the PR link.
+The header dot is green when every source is `ok` and the refresh is less than 6h old, amber when it is older, and red when any source is not `ok`. `reviewAskTemplate` and `reviewChat` come from the config; copy both on every refresh. The page replaces `{url}` with the PR link. With a `reviewChat`, **Ask for review** shows the message, then posts it to that Teams chat tagged @Everyone (a mention whose id is the chat id). Without one, it only copies.
 
 ## `snapshot/github`
 
@@ -30,9 +31,11 @@ The header dot is green when every source is `ok` and the refresh is less than 6
   "team": [{ "repo": "…", "number": 1, "title": "…", "url": "…", "author": "…", "draft": false,
              "createdAt": "…", "updatedAt": "…", "requestedFromMe": false,
              "reviewers": [{ "login": "…", "state": "APPROVED | CHANGES_REQUESTED | COMMENTED" }] }],
-  "merged": [{ "repo": "…", "number": 1, "title": "…", "url": "…", "mergedAt": "…" }]
+  "merged": [{ "repo": "…", "number": 1, "title": "…", "url": "…", "mergedAt": "…", "branch": "…" }],
+  "qaBuild": [{ "repo": "…", "number": 1, "title": "QA Build …", "url": "…", "keys": ["ABC-1", "ABC-2"] }]
 }
 ```
+`qaBuild` holds open PRs in `teamRepos` whose title contains `config.github.qaBuildTitle` (default "QA Build"), with every ticket key found in the title, body and commit messages. The Sprint tab uses ticket keys in PR titles and branches to suggest a forward move: open (non-draft) PR → In Code Review, merged → Merged, in a QA Build PR → QA Ready. Suggestions are one click; nothing moves on its own. QA Accepted is never moved from the page.
 `team` holds every open PR in `config.github.teamRepos`, drafts included (`draft: true`), excluding the user's own PRs and `ignoreAuthors`. The page shows PRs ready for review first: those that request the user's review, then the rest oldest first. Drafts go in a collapsed "Drafts" group, and PRs the user hid go in a collapsed "Hidden" group.
 
 ## `settings/prs`  (user-owned; written by the page's Hide/Show buttons)
@@ -54,7 +57,7 @@ Never clear it on refresh. Hidden PRs that have since closed can be pruned from 
                "roles": ["assignee", "reporter", "dev"], "assignee": "…", "reporter": "…", "updated": "…" }]
 }
 ```
-`columns` sets the board's column order. Use the board's workflow order. If it is unknown, sort by status category and then by the order statuses first appear. `roles` lists every way the user's name is on the ticket.
+`board` (optional) is the Jira board's own column setup, from `executeRead getJiraBoardConfig { boardId }`: `{ id, name, fetchedAt, columns: [{ name, statuses: ["Dev in progress", "In Progress"] }] }`. When present, the Sprint tab groups tickets by board column, in board order, with the board's column names, and keep it when you write `snapshot/jira`. The page refetches it daily. Without it, `columns` sets the order. Use the board's workflow order. If it is unknown, sort by status category and then by the order statuses first appear. `roles` lists every way the user's name is on the ticket.
 
 ## `snapshot/briefing`
 

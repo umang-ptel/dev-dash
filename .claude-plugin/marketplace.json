@@ -7,7 +7,7 @@
       "name": "dev-dash",
       "source": "./",
       "description": "Personal developer dashboard: PRs, team review queue, Jira sprint, standup, ideas, read-later, notes, dev news.",
-      "version": "0.1.0"
+      "version": "1.0.0"
     }
   ]
 }

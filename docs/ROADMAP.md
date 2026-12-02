@@ -23,7 +23,6 @@ Every PR in **Pull requests → Team queue** already has a **Review with Claude*
 
 ## Later
 
-- **Teams webhook (opt-in):** post the "Ask for review" message directly, so it no longer has to be copied.
 - **Calendar strip:** next meeting and focus blocks, if the Microsoft 365 connector is authorized.
 - **CI watch:** flag the user's PRs whose checks went red since the last refresh, through a lightweight `Monitor` in the session.
 - **Sprint burndown sparkline:** from daily snapshots kept as a rolling 10-entry array in `snapshot/history`.

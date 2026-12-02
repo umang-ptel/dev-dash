@@ -32,7 +32,7 @@ The dashboard also gives them a place to dump ideas that Claude turns into plans
 | At a glance | Your open PRs, reviews requested from you, tickets in flight, working days left | |
 | Focus today | The three things Claude ranks highest, each with a reason | |
 | Standup draft | Yesterday, today and blockers, from commits, PRs and ticket moves | Copy it for standup |
-| Pull requests: Yours | Review state, checks, conflicts, size, age | **Ask for review** copies a Teams-ready message: "Hi, can I please get reviews for this PR? link. Thanks!" Add the @everyone mention yourself at the end |
+| Pull requests: Yours | Review state, checks, conflicts, size, age | **Ask for review** shows "Hi, can I please get reviews for this PR? link. Thanks!" in a confirm dialog, then posts it to the configured Teams chat tagged @Everyone (or copies it) |
 | Pull requests: Team queue | Every open team PR. Ones that request your review come first, the rest oldest first, each with its reviews so far | **Review with Claude** (planned; see ROADMAP) |
 | Pull requests: Recently merged | Your merges from the last 10 days | |
 | Sprint board | Columns in workflow order. Each card shows its type, key, summary and your role on it (assignee, reporter, dev). Includes a progress bar | Filter: everything with your name, or only what you're assigned to or developing |
@@ -45,6 +45,6 @@ The dashboard also gives them a place to dump ideas that Claude turns into plans
 
 ## Non-goals for v1
 
-- No auto-posting to Teams or Slack. Messages are copied and you paste them.
+- Nothing is posted without a confirm. Ask for review shows the exact message and who it tags before it sends.
 - No automated PR reviews yet. The button exists and the design is in ROADMAP.md.
 - No server-side scheduler. Schedules run inside a Claude Code session, or through `claude -p` from your OS scheduler.

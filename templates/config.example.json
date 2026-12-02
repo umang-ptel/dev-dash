@@ -40,22 +40,28 @@
   "github": {
     "login": "",
     "teamRepos": [
-      "owner/repo"
+      "xtiva-x/xcore"
     ],
     "mergedLookbackDays": 10,
+    "qaBuildTitle": "QA Build",
+    "relay": null,
     "ignoreAuthors": [
       "app/dependabot",
       "app/github-actions"
     ]
   },
   "jira": {
-    "cloudId": "",
-    "site": "https://your-site.atlassian.net",
+    "cloudId": "330b2b8d-8045-466f-9937-1b7d864e6dec",
+    "site": "https://purefacts.atlassian.net",
     "accountId": "",
     "devAssignedField": "Dev Assigned",
     "extraJql": ""
   },
   "reviewAskTemplate": "Hi, can I please get reviews for this PR?\n{url}\nThanks! ",
+  "reviewChat": {
+    "id": "19:896d39d1654546d6998c9a1ec1f64ae2@thread.v2",
+    "name": "PureRewards-Dev"
+  },
   "news": {
     "sources": [
       "Hacker News",

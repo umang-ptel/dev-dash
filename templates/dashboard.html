@@ -166,16 +166,47 @@ a.row-title:hover { color: var(--accent); }
 .bar .done { background: var(--ok); } .bar .prog { background: var(--accent); } .bar .todo { background: var(--ink-3); opacity: .35; }
 .legend { display: flex; gap: 10px; font-size: 12px; color: var(--ink-3); flex-wrap: wrap; }
 .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
-.cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: 10px; padding: 12px 14px; overflow-x: auto; }
-.colm { background: var(--surface-2); border-radius: 6px; padding: 8px; display: grid; gap: 8px; align-content: start; min-width: 0; }
-.colm h3 { margin: 0 2px 2px; font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; justify-content: space-between; gap: 6px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 9px; display: grid; gap: 6px; min-width: 0; }
-.card .k { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11.5px; }
-.card .s { font-size: 13px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.card .roles { display: flex; flex-wrap: wrap; gap: 4px; }
-.type { width: 14px; height: 14px; border-radius: 3px; display: inline-grid; place-items: center; color: #fff; font-size: 9px; font-weight: 700; font-family: var(--font-ui); flex: none; }
+/* Board: a few lanes (To do / In dev / QA / Done) side by side; each board column is a drop zone inside its lane. No sideways scroll. */
+.lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; padding: 14px; align-items: stretch; }
+.lane { --lane: var(--ink-3); background: var(--surface-2); border-radius: 10px; border-top: 3px solid var(--lane); padding: 10px 8px 8px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lane.l-dev { --lane: var(--accent); } .lane.l-qa { --lane: var(--epic); } .lane.l-done { --lane: var(--ok); }
+.lane > header { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+.lane > header b { font-size: 13.5px; font-weight: 650; }
+.lane > header .n { margin-left: auto; min-width: 22px; text-align: center; padding: 1px 7px; border-radius: 999px; background: var(--surface); color: var(--ink-2); font: 600 11.5px var(--font-mono); }
+.colm { display: grid; gap: 8px; align-content: start; min-width: 0; border-radius: 8px; padding: 2px; transition: background .12s; }
+.colm h3 { margin: 2px 4px 0; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+.colm h3 .n { margin-left: auto; font-family: var(--font-mono); letter-spacing: 0; }
+.colm.is-empty { border: 1px dashed var(--line); padding: 7px 8px; }
+.colm.is-empty h3 { margin: 0; }
+.colm.is-empty h3 .n { display: none; }
+.colm.drop-ok { background: var(--accent-soft); outline: 2px dashed var(--accent); outline-offset: -2px; }
+.colm.drop-no { opacity: .45; }
+.card { --tcol: var(--ink-3); position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px 9px 12px; display: grid; gap: 7px; min-width: 0; box-shadow: 0 1px 2px rgba(16,24,40,.05); transition: border-color .12s, box-shadow .12s, transform .12s; }
+.card::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--tcol); }
+.card.ty-story { --tcol: var(--story); } .card.ty-bug { --tcol: var(--bug); } .card.ty-task { --tcol: var(--task); } .card.ty-epic { --tcol: var(--epic); }
+.card:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow: 0 4px 12px rgba(16,24,40,.08); }
+.card .k { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11.5px; min-width: 0; }
+.card .k a { color: var(--ink-2); text-decoration: none; } .card .k a:hover { color: var(--accent); text-decoration: underline; }
+.card .k .chip, .card .ft .chip { font-size: 10.5px; padding: 0 6px; }
+.card .s { font-size: 13.5px; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card .ft { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.type { width: 16px; height: 16px; border-radius: 4px; display: inline-grid; place-items: center; color: #fff; font-size: 9.5px; font-weight: 700; font-family: var(--font-ui); flex: none; }
 .t-story { background: var(--story); } .t-bug { background: var(--bug); } .t-task { background: var(--task); } .t-epic { background: var(--epic); } .t-other { background: var(--ink-3); }
-.card.is-done { opacity: .7; }
+.card.is-done { opacity: .62; } .card.is-done:hover { opacity: 1; }
+.card[draggable="true"] { cursor: grab; }
+.card[draggable="true"]:active { cursor: grabbing; }
+.card.dragging { opacity: .4; transform: rotate(1.5deg); }
+.card.moving { opacity: .55; pointer-events: none; }
+.card .mv { margin-left: auto; border: 0; background: none; color: var(--ink-3); cursor: pointer; font: inherit; font-size: 15px; line-height: 1; padding: 1px 5px; border-radius: 5px; }
+@media (hover: hover) { .card button.mv { opacity: 0; } .card:hover button.mv, .card button.mv:focus-visible { opacity: 1; } }
+.card .mv:hover, .card .mv:focus-visible { background: var(--surface-2); color: var(--ink); }
+.card .sugg { justify-self: stretch; text-align: left; border: 1px dashed var(--accent); background: var(--accent-soft); color: var(--accent); border-radius: 6px; font: inherit; font-size: 11.5px; font-weight: 500; padding: 3px 8px; cursor: pointer; }
+.card .sugg:hover { background: var(--accent); color: var(--accent-ink); border-style: solid; }
+.card .sugg .muted { color: inherit; opacity: .75; }
+.mvmenu { position: absolute; z-index: 60; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 4px; display: grid; min-width: 180px; max-width: 260px; }
+.mvmenu button { text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 4px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+.mvmenu button:hover, .mvmenu button:focus-visible { background: var(--surface-2); }
+.mvmenu .muted { padding: 6px 8px; font-size: 12px; }
 
 /* focus + standup */
 .focus { list-style: none; margin: 0; padding: 0; counter-reset: f; }
@@ -332,6 +363,13 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
 .logbar .msg { font-size: 12px; color: var(--ink-3); }
 .logbar.confirm { background: var(--warn-soft); }
 .logbar.confirm .msg { color: var(--ink); font-size: 12.5px; }
+dialog.ask { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); padding: 16px; width: min(520px, calc(100vw - 32px)); }
+dialog.ask::backdrop { background: rgba(0, 0, 0, .45); }
+dialog.ask h3 { margin: 0 0 4px; font-size: 15px; }
+dialog.ask .sub { font-size: 12.5px; color: var(--ink-3); margin-bottom: 10px; }
+dialog.ask pre { white-space: pre-wrap; word-break: break-word; font: 13px/1.5 var(--font-ui); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 0 0 10px; }
+dialog.ask .at { color: var(--accent); font-weight: 600; }
+dialog.ask .acts { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .ctable { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ctable th, .ctable td { padding: 6px 12px; border-bottom: 1px solid var(--line); text-align: left; }
 .ctable th { font-size: 11.5px; color: var(--ink-3); font-weight: 600; background: var(--surface-2); }
@@ -349,7 +387,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     <div class="sprint-pill" id="sprint-pill" hidden></div>
     <div class="spacer"></div>
     <div class="fresh"><span class="dot" id="fresh-dot"></span><span id="fresh-text">Waiting for data</span></div>
-    <button class="btn" id="run-refresh" type="button" title="Pulls Jira and your calendar now and redrafts this week's Tempo. Runs in this page; uses no Claude tokens.">↻ Refresh</button>
+    <button class="btn" id="run-refresh" type="button" title="Pulls Jira, GitHub (from your PC's scheduled refresh, if set up) and your calendar, then redrafts this week's Tempo. Runs in this page; uses no Claude tokens.">↻ Refresh</button>
   </div>
   <nav class="tabsbar" aria-label="Sections">
     <div class="wrap" role="tablist">
@@ -401,6 +439,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
         </div>
         <span class="spacer"></span>
         <span class="muted hint" id="pr-hint"></span>
+        <span class="chip" id="gh-sync" hidden></span>
       </div>
       <ul class="rows" id="prs" role="tabpanel"></ul>
     </section>
@@ -697,7 +736,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
       (p.mergeable === "CONFLICTING" ? '<span class="chip bad">Merge conflict</span>' : "") +
       (p.additions != null ? '<span class="diff"><span class="a">+' + esc(p.additions) + '</span> <span class="d">−' + esc(p.deletions) + "</span></span>" : "") +
       (p.comments ? "<span>" + esc(p.comments) + " comments</span>" : "") + "<span>updated " + esc(ago(p.updatedAt)) + '</span><span class="spacer"></span>' +
-      (p.review !== "APPROVED" && !p.draft ? '<button class="btn" type="button" data-pract="ask" data-url="' + esc(safeUrl(p.url)) + '" title="Copies a review request you can paste into Teams">Ask for review</button>' : '<button class="btn ghost" type="button" data-pract="ask" data-url="' + esc(safeUrl(p.url)) + '" title="Copies a review request you can paste into Teams">Ask for review</button>') + "</div></li>");
+      (p.review !== "APPROVED" && !p.draft ? '<button class="btn" type="button" data-pract="ask" data-url="' + esc(safeUrl(p.url)) + '" title="Shows the review request, then sends it to your team chat or copies it">Ask for review</button>' : '<button class="btn ghost" type="button" data-pract="ask" data-url="' + esc(safeUrl(p.url)) + '" title="Shows the review request, then sends it to your team chat or copies it">Ask for review</button>') + "</div></li>");
     if (prTab === "team") {
       const me = String(g.login || "").toLowerCase();
       const requested = new Set(arr(g.reviewRequests).map((p) => p.url));
@@ -733,12 +772,18 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
   }
 
   /* ---------- sprint ---------- */
-  let boardFilter = store.get("boardFilter", "all");
-  const typeClass = (t) => { t = String(t || "").toLowerCase(); if (t.includes("bug") || t.includes("defect")) return ["t-bug", "B"]; if (t.includes("story")) return ["t-story", "S"]; if (t.includes("epic")) return ["t-epic", "E"]; if (t.includes("task")) return ["t-task", "T"]; return ["t-other", (t[0] || "?").toUpperCase()]; };
+  let boardFilter = store.get("boardFilter", "all");  const typeClass = (t) => { t = String(t || "").toLowerCase(); if (t.includes("bug") || t.includes("defect")) return ["t-bug", "B"]; if (t.includes("story")) return ["t-story", "S"]; if (t.includes("epic")) return ["t-epic", "E"]; if (t.includes("task")) return ["t-task", "T"]; return ["t-other", (t[0] || "?").toUpperCase()]; };
+  // Board lanes, matched on the board column's name (first match wins; a column that matches none joins the lane before it).
+  const LANES = [
+    { name: "To do", cls: "l-todo", re: /backlog|^open|reopen|to ?do|dev ready|ready for dev|selected|^new$/i },
+    { name: "QA", cls: "l-qa", re: /\bqa\b|test|uat|verif/i },
+    { name: "Done", cls: "l-done", re: /^(done|closed|released|resolved|won'?t do|cancel+ed)$/i },
+    { name: "In dev", cls: "l-dev", re: /progress|review|merged|\bdev\b|develop|block|hold/i },
+  ];
+  const laneOf = (col) => (LANES.find((l) => l.re.test(String(col))) || {}).name;
   const roleLabel = { assignee: "Assignee", reporter: "Reporter", dev: "Dev assigned", watcher: "Watching" };
   function renderSprint() {
-    document.querySelectorAll("[data-bf]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.bf === boardFilter)));
-    const j = S.jira, el = $("#sprint");
+    document.querySelectorAll("[data-bf]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.bf === boardFilter)));    const j = S.jira, el = $("#sprint");
     if (!j) { el.innerHTML = '<div class="empty">Your sprint tickets appear after the first refresh.</div>'; $("#sprint-count").textContent = ""; return; }
     let issues = arr(j.issues);
     if (boardFilter === "mine") issues = issues.filter((i) => arr(i.roles).some((r) => r === "assignee" || r === "dev"));
@@ -750,16 +795,148 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     let html = '<div class="sprint-head"><div class="meta"><b>' + esc(sp.name || "Current sprint") + "</b> " + (sp.startDate ? esc(short(sp.startDate)) + " → " : "") + esc(sp.endDate ? short(sp.endDate) : "") + (sp.goal ? '<br><span class="muted">Goal: ' + esc(sp.goal) + "</span>" : "") + "</div>" +
       '<div class="bar" role="img" aria-label="' + c.done + " done, " + c.indeterminate + " in progress, " + c.todo + ' to do"><i class="done" style="width:' + (c.done / tot) * 100 + '%"></i><i class="prog" style="width:' + (c.indeterminate / tot) * 100 + '%"></i><i class="todo" style="width:' + (c.todo / tot) * 100 + '%"></i></div>' +
       '<div class="legend"><span><i style="background:var(--ok)"></i>' + c.done + ' done</span><span><i style="background:var(--accent)"></i>' + c.indeterminate + ' in progress</span><span><i style="background:var(--ink-3)"></i>' + c.todo + " to do</span></div></div>";
-    const order = arr(j.columns).length ? arr(j.columns) : [];
+    // Group by the board's columns, in the board's order (a column can hold several statuses, as in Jira).
+    const { bcols, colOf, order } = boardShape();
     const groups = new Map(order.map((n) => [n, []]));
     const catRank = { todo: 0, indeterminate: 1, done: 2 };
-    issues.slice().sort((a, b) => (catRank[a.category] ?? 1) - (catRank[b.category] ?? 1)).forEach((i) => { if (!groups.has(i.status)) groups.set(i.status, []); groups.get(i.status).push(i); });
-    const cols = [...groups.entries()].filter(([, v]) => v.length);
+    issues.slice().sort((a, b) => (catRank[a.category] ?? 1) - (catRank[b.category] ?? 1)).forEach((i) => { const g = colOf.get(String(i.status).toLowerCase()) || i.status; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(i); });
+    const multi = new Set(bcols.filter((c) => arr(c.statuses).length > 1).map((c) => c.name));
+    // With the board known, empty columns stay visible so tickets can be dropped into them.
+    const cols = [...groups.entries()].filter(([, v]) => v.length || (bcols.length && mcp));
+    const sugg = prSuggestions();
+    const card = (i, name) => {
+      const [tc, tl] = typeClass(i.type), locked = isLocked(i.status), canMove = !!mcp && !locked, s = sugg.get(i.key);
+      const mvBtn = canMove ? '<button class="mv" type="button" data-mv="' + esc(i.key) + '" title="Change status" aria-label="Change status of ' + esc(i.key) + '">⋯</button>' : locked ? '<span class="mv" title="QA Accepted tickets are changed in Jira">🔒</span>' : "";
+      const prio = i.priority && /high|major|critical|blocker|highest/i.test(i.priority) ? '<span class="chip ' + (/critical|blocker|highest/i.test(i.priority) ? "bad" : "warn") + '">' + esc(i.priority) + "</span>" : "";
+      const stat = multi.has(name) && i.status.toLowerCase() !== name.toLowerCase() ? '<span class="chip">' + esc(i.status) + "</span>" : "";
+      const sg = s && canMove ? '<button class="sugg" type="button" data-sugg="' + esc(i.key) + '" title="' + esc(s.why) + '">→ ' + esc(s.to) + ' <span class="muted">· ' + esc(s.short) + "</span></button>" : "";
+      const roles = arr(i.roles).map((r) => '<span class="chip ' + (r === "assignee" || r === "dev" ? "acc" : "") + '">' + esc(roleLabel[r] || r) + "</span>").join("");
+      return '<div class="card ' + tc.replace("t-", "ty-") + (i.category === "done" ? " is-done" : "") + '" data-key="' + esc(i.key) + '"' + (canMove ? ' draggable="true"' : "") + ">" +
+        '<div class="k"><span class="type ' + tc + '" title="' + esc(i.type) + '">' + tl + '</span><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.key) + "</a>" + prio + mvBtn + "</div>" +
+        '<div class="s" title="' + esc(i.summary) + '">' + esc(i.summary) + "</div>" + sg +
+        (roles || stat ? '<div class="ft">' + stat + roles + "</div>" : "") + "</div>";
+    };
     if (!cols.length) html += '<div class="empty">No tickets in this sprint with your name on them.</div>';
-    else html += '<div class="cols">' + cols.map(([name, list]) => '<div class="colm"><h3><span>' + esc(name) + '</span><span class="mono muted">' + list.length + "</span></h3>" +
-      list.map((i) => { const [tc, tl] = typeClass(i.type); return '<div class="card' + (i.category === "done" ? " is-done" : "") + '"><div class="k"><span class="type ' + tc + '" title="' + esc(i.type) + '">' + tl + '</span><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.key) + "</a>" + (i.priority && /high|major|critical|blocker|highest/i.test(i.priority) ? '<span class="chip ' + (/critical|blocker|highest/i.test(i.priority) ? "bad" : "warn") + '">' + esc(i.priority) + "</span>" : "") + '</div><div class="s">' + esc(i.summary) + '</div><div class="roles">' + arr(i.roles).map((r) => '<span class="chip ' + (r === "assignee" || r === "dev" ? "acc" : "") + '">' + esc(roleLabel[r] || r) + "</span>").join("") + "</div></div>"; }).join("") + "</div>").join("") + "</div>";
+    else {
+      // Lanes (To do / In dev / QA / Done), each holding its board columns in board order; each column is a drop zone.
+      const lanes = new Map(); let prev = LANES[0].name;
+      cols.forEach(([name, items]) => { const l = laneOf(name) || prev; prev = l; if (!lanes.has(l)) lanes.set(l, []); lanes.get(l).push([name, items]); });
+      html += '<div class="lanes">' + [...lanes.entries()].map(([lane, sub]) => '<section class="lane ' + (LANES.find((l) => l.name === lane) || {}).cls + '" aria-label="' + esc(lane) + '"><header><b>' + esc(lane) + '</b><span class="n">' + sub.reduce((n, [, it]) => n + it.length, 0) + "</span></header>" +
+        sub.map(([name, items]) => '<div class="colm' + (items.length ? "" : " is-empty") + '" data-col="' + esc(name) + '"' + (items.length ? "" : ' title="Drop a ticket here to move it to ' + esc(name) + '"') + '><h3><span>' + esc(name) + '</span><span class="n">' + items.length + "</span></h3>" +
+          items.map((i) => card(i, name)).join("") + "</div>").join("") + "</section>").join("") + "</div>";
+    }
     el.innerHTML = html;
   }
+
+  /* ---------- sprint: change status (drag a card, its ⋯ menu, or a PR suggestion; all go through moveIssue) ---------- */
+  // QA Accepted is QA's call: never moved from here, in or out. Change it in Jira.
+  const isLocked = (status) => /^qa accepted$/i.test(String(status || "").trim());
+  function boardShape() {
+    const j = S.jira || {}, bcols = arr(j.board && j.board.columns), colOf = new Map();
+    bcols.forEach((c) => arr(c.statuses).forEach((s) => colOf.set(String(s).toLowerCase(), c.name)));
+    const order = bcols.length ? bcols.map((c) => c.name) : arr(j.columns);
+    // statuses a column accepts (a column without a board config is just its own status)
+    const statusesOf = (col) => { const c = bcols.find((x) => x.name === col); return c ? arr(c.statuses) : [col]; };
+    const colIdx = (status) => order.indexOf(colOf.get(String(status).toLowerCase()) || status);
+    return { bcols, colOf, order, statusesOf, colIdx };
+  }
+  // PR → status: open PR = In Code Review, merged = Merged, in the QA Build PR = QA Ready. Only forward moves.
+  const PR_RULES = [{ src: "qaBuild", to: /^qa ready$/i, short: "in QA build" }, { src: "merged", to: /^merged$/i, short: "PR merged" }, { src: "mine", to: /code review/i, short: "PR open" }];
+  function prSuggestions() {
+    const out = new Map(), g = S.github || {}, j = S.jira; if (!j) return out;
+    const { order, statusesOf, colIdx } = boardShape();
+    const known = [...new Set([...order.flatMap(statusesOf), ...arr(j.columns)])];
+    const keysIn = (p) => new Set((String(p.title || "") + " " + String(p.branch || "") + " " + arr(p.keys).join(" ")).toUpperCase().match(/\b[A-Z][A-Z0-9]{1,9}-\d{1,7}\b/g) || []);
+    for (const rule of PR_RULES) {
+      const to = known.find((s) => rule.to.test(s)); if (!to) continue;
+      arr(g[rule.src]).filter((p) => !(rule.src === "mine" && p.draft)).forEach((p) => keysIn(p).forEach((k) => {
+        const i = arr(j.issues).find((x) => x.key === k);
+        if (!i || out.has(k) || isLocked(i.status) || i.status.toLowerCase() === to.toLowerCase()) return;
+        const a = colIdx(i.status), b = colIdx(to);
+        if (a >= 0 && b >= 0 && b <= a) return; // never suggest a move backwards
+        out.set(k, { to, short: rule.short, why: rule.short + ": " + (p.repo ? p.repo + "#" + p.number + " " : "") + (p.title || "") });
+      }));
+    }
+    return out;
+  }
+  const catOf = (k) => (k === "done" ? "done" : k === "indeterminate" ? "indeterminate" : "todo");
+  async function transitionsOf(key) {
+    const r = await call(CX.jira, "executeRead", { name: "listJiraIssueTransitions", cloudId: tset().cloudId, inputs: { issueIdOrKey: key } });
+    const d = (r.payload && r.payload.data) || (textBlocks(r)[0] || {}).data || {};
+    return arr(d.transitions).filter((t) => t && t.to && t.isAvailable !== false && !isLocked(t.to.name));
+  }
+  const moving = new Set();
+  // The one way the page changes a ticket's status. targets = status names it may land in (first match wins).
+  async function moveIssue(key, targets) {
+    const i = arr(S.jira && S.jira.issues).find((x) => x.key === key); if (!i) return;
+    if (!mcp) return toast("Open this dashboard in Claude to change ticket status");
+    if (!tset().cloudId) return toast("No Jira cloudId in settings");
+    if (isLocked(i.status)) return toast(key + " is QA Accepted. Change it in Jira.");
+    const want = arr(targets).filter((s) => !isLocked(s));
+    if (!want.length) return toast("QA Accepted is set in Jira, not here");
+    if (want.some((s) => s.toLowerCase() === i.status.toLowerCase()) || moving.has(key)) return;
+    moving.add(key); const el = document.querySelector('#sprint .card[data-key="' + CSS.escape(key) + '"]'); if (el) el.classList.add("moving");
+    const prev = { status: i.status, category: i.category };
+    try {
+      const ts = await transitionsOf(key), lw = want.map((s) => s.toLowerCase());
+      const t = lw.map((s) => ts.find((x) => x.to.name.toLowerCase() === s)).find(Boolean);
+      if (!t) { toast("Jira has no move from " + i.status + " to " + want.join(" / ") + " for " + key); return; }
+      i.status = t.to.name; i.category = catOf(t.to.statusCategory && t.to.statusCategory.key); renderSprint(); // show it moved right away
+      await call(CX.jira, "transitionJiraIssue", { cloudId: tset().cloudId, issueIdOrKey: key, transitionId: String(t.id) });
+      i.updated = new Date().toISOString();
+      toast(key + " → " + i.status);
+      renderFor("jira");
+      if (db) write("snapshot/jira", () => db.doc("snapshot/jira").set(S.jira));
+    } catch (e) {
+      Object.assign(i, prev); renderSprint();
+      toast(e && e.code ? errText(e, CX.jira) : key + ": " + String((e && e.message) || "Jira refused the move").slice(0, 140) + (/field|required|screen/i.test(String(e && e.message)) ? " Open it in Jira to fill the required fields." : ""));
+    } finally { moving.delete(key); }
+  }
+  function closeMvMenu() { const m = document.getElementById("mvmenu"); if (m) m.remove(); }
+  async function openMvMenu(btn, key) {
+    closeMvMenu();
+    const m = document.createElement("div"); m.id = "mvmenu"; m.className = "mvmenu"; m.setAttribute("role", "menu");
+    m.innerHTML = '<div class="muted">Loading moves…</div>';
+    const r = btn.getBoundingClientRect(); m.style.top = window.scrollY + r.bottom + 4 + "px"; m.style.left = Math.max(8, Math.min(window.scrollX + r.right - 200, window.scrollX + document.documentElement.clientWidth - 268)) + "px";
+    document.body.appendChild(m);
+    try {
+      const ts = await transitionsOf(key); if (!m.isConnected) return;
+      const cur = (arr(S.jira && S.jira.issues).find((x) => x.key === key) || {}).status || "";
+      const opts = ts.filter((t) => t.to.name.toLowerCase() !== cur.toLowerCase());
+      m.innerHTML = opts.length ? opts.map((t) => '<button type="button" role="menuitem" data-mvto="' + esc(t.to.name) + '">' + esc(t.to.name) + "</button>").join("") + '<div class="muted">QA Accepted is set in Jira</div>' : '<div class="muted">No moves available from ' + esc(cur) + "</div>";
+      m.dataset.key = key; const f = m.querySelector("button"); if (f) f.focus();
+    } catch (e) { if (m.isConnected) m.innerHTML = '<div class="muted">' + esc(e && e.code ? errText(e, CX.jira) : "Couldn't load moves") + "</div>"; }
+  }
+  {
+    const sp = $("#sprint");
+    let dragKey = null;
+    sp.addEventListener("dragstart", (e) => {
+      const c = e.target.closest && e.target.closest('.card[draggable="true"]'); if (!c) return;
+      dragKey = c.dataset.key; c.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragKey);
+      const { statusesOf } = boardShape();
+      sp.querySelectorAll(".colm").forEach((col) => { if (!statusesOf(col.dataset.col).some((s) => !isLocked(s))) col.classList.add("drop-no"); });
+    });
+    sp.addEventListener("dragend", () => { dragKey = null; sp.querySelectorAll(".dragging,.drop-ok,.drop-no").forEach((x) => x.classList.remove("dragging", "drop-ok", "drop-no")); });
+    sp.addEventListener("dragover", (e) => {
+      const col = dragKey && e.target.closest(".colm"); if (!col || col.classList.contains("drop-no")) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = "move";
+      sp.querySelectorAll(".drop-ok").forEach((x) => x !== col && x.classList.remove("drop-ok")); col.classList.add("drop-ok");
+    });
+    sp.addEventListener("drop", (e) => {
+      const col = dragKey && e.target.closest(".colm"); if (!col || col.classList.contains("drop-no")) return;
+      e.preventDefault(); const key = dragKey;
+      moveIssue(key, boardShape().statusesOf(col.dataset.col));
+    });
+    sp.addEventListener("click", (e) => {
+      const mv = e.target.closest("[data-mv]"); if (mv) { e.stopPropagation(); return openMvMenu(mv, mv.dataset.mv); }
+      const sg = e.target.closest("[data-sugg]"); if (sg) { const s = prSuggestions().get(sg.dataset.sugg); if (s) moveIssue(sg.dataset.sugg, [s.to]); }
+    });
+    document.addEventListener("click", (e) => {
+      const m = document.getElementById("mvmenu"); if (!m) return;
+      const b = e.target.closest("#mvmenu [data-mvto]"); if (b) { const k = m.dataset.key; closeMvMenu(); return moveIssue(k, [b.dataset.mvto]); }
+      if (!e.target.closest("#mvmenu")) closeMvMenu();
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMvMenu(); });  }
 
   /* ---------- activity ---------- */
   function renderActivity() {
@@ -1010,7 +1187,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
   const mondayOf = (d) => { const x = dayKey(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
   const weekDays = (wk) => [0, 1, 2, 3, 4].map((i) => { const d = parseDay(wk); d.setDate(d.getDate() + i); return isoDay(d); });
   const thisWeek = () => isoDay(mondayOf(new Date()));
-  let tempoWeek = thisWeek(), tempoPending = false, showSubSoon = null;
+  let tempoWeek = thisWeek(), tempoPending = false, tempoPress = false, showSubSoon = null;
   const q4 = (h) => Math.round(h * 4) / 4;
   const hr = (r, d) => +((r.hours || {})[d]) || 0;
   function parseHours(v) {
@@ -1031,7 +1208,8 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
   const tempoUrl = (wk) => { const site = (S.tempoSettings && S.tempoSettings.site) || (S.jira && S.jira.site) || ""; return site ? site.replace(/\/$/, "") + "/plugins/servlet/ac/io.tempo.jira/tempo-app#!/my-work/week?date=" + wk + "&type=LIST" : ""; };
   function renderTempo() {
     const el = $("#tempo"), a = document.activeElement;
-    if (el.contains(a) && /INPUT/.test(a.tagName) && a.type !== "checkbox") { tempoPending = true; return; }
+    // Don't rebuild the grid while you're typing in it, or mid-click: replacing the button between press and release swallows the click.
+    if (tempoPress || (el.contains(a) && /INPUT/.test(a.tagName) && a.type !== "checkbox")) { tempoPending = true; return; }
     tempoPending = false;
     const days = weekDays(tempoWeek), today = isoDay(new Date()), doc = tempoDoc(), idx = refIndex();
     const fri = parseDay(days[4]), mon = parseDay(days[0]);
@@ -1109,10 +1287,23 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
   showSubSoon = () => showSub(tsub);
   $("#tempo").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".hcell, .tc")) e.target.blur(); });
   $("#tempo").addEventListener("focusout", () => { if (tempoPending) setTimeout(() => { if (tempoPending) renderTempo(); }, 0); });
+  // Hold renders from pointer press until after the click has been dispatched, then catch up.
+  $("#tempo").addEventListener("pointerdown", () => { tempoPress = true; });
+  const tempoRelease = () => { if (!tempoPress) return; setTimeout(() => { tempoPress = false; if (tempoPending) renderTempo(); }, 0); };
+  document.addEventListener("pointerup", tempoRelease, true);
+  document.addEventListener("pointercancel", tempoRelease, true);
   $("#tempo").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tact]"); if (!b) return;
     const act = b.dataset.tact;
-    if (act === "logday") { const d = b.dataset.day; if (armedDays.has(d)) { armedDays.delete(d); logDay(d); } else { armedDays.add(d); renderTempo(); setTimeout(() => { if (armedDays.delete(d)) renderTempo(); }, 6000); } return; }
+    if (act === "logday") {
+      const d = b.dataset.day;
+      if (armedDays.has(d)) { armedDays.delete(d); logDay(d); return; }
+      const doc = tempoDoc(), t = arr(doc && doc.rows).reduce((s, r) => s + hr(r, d), 0);
+      armedDays.add(d); renderTempo();
+      toast("Click Log again to log " + fmtH(t) + " for " + parseDay(d).toLocaleDateString(undefined, { weekday: "short" }));
+      setTimeout(() => { if (armedDays.delete(d)) renderTempo(); }, 8000);
+      return;
+    }
     if (act === "fill") fillDay(b.dataset.day);
     else if (act === "start") {
       if (!db) return toast("Open this dashboard in Claude to start a timesheet");
@@ -1252,6 +1443,50 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
   }
   const tset = () => S.tempoSettings || {};
 
+  /* ---------- Ask for review: post to the team's Teams chat tagged @Everyone, after a confirm ---------- */
+  // The chat comes from config.reviewChat ({ id, name }) via snapshot/meta. Without one, Ask for review only copies.
+  // @Everyone = a mention whose id is the chat's own id; the Teams connector passes it through as a chat mention.
+  const reviewChat = () => { const c = S.meta && S.meta.reviewChat; return c && c.id ? { id: String(c.id), name: String(c.name || "team chat") } : null; };
+  function askDialog() {
+    let d = document.getElementById("ask-dialog"); if (d) return d;
+    d = document.createElement("dialog"); d.id = "ask-dialog"; d.className = "ask";
+    d.innerHTML = '<h3>Send review request?</h3><div class="sub"></div><pre></pre><div class="acts">' +
+      '<button class="btn ghost" type="button" data-ask="cancel">Cancel</button>' +
+      '<button class="btn" type="button" data-ask="copy">Copy instead</button>' +
+      '<button class="btn primary" type="button" data-ask="send">Send</button></div>';
+    document.body.appendChild(d); return d;
+  }
+  async function askForReview(url) {
+    const tpl = (S.meta && S.meta.reviewAskTemplate) || "Hi, can I please get reviews for this PR?\n{url}\nThanks! ";
+    const text = tpl.replace("{url}", url);
+    const REVIEW_CHAT = reviewChat();
+    if (!REVIEW_CHAT) return copy(text, "Review request copied");
+    if (!mcp) return copy(text, "Review request copied. Open this dashboard in Claude to send it to Teams.");
+    let busy = false;
+    const d = askDialog(), sub = d.querySelector(".sub"), pre = d.querySelector("pre"), send = d.querySelector('[data-ask="send"]');
+    const html = "<p>" + text.trimEnd().split("\n").map((l) => (l.trim() === url ? '<a href="' + esc(url) + '">' + esc(url) + "</a>" : esc(l))).join("<br>") + "</p>";
+    pre.innerHTML = esc(text.trimEnd()) + ' <span class="at">@Everyone</span>';
+    sub.textContent = "Posts to " + REVIEW_CHAT.name + " as you, tagging @Everyone.";
+    send.disabled = false; send.textContent = "Send to " + REVIEW_CHAT.name;
+    const handler = async (e) => {
+      const b = e.target.closest("[data-ask]"); if (!b) { if (e.target === d) d.close(); return; }
+      if (b.dataset.ask === "cancel") return d.close();
+      if (b.dataset.ask === "copy") { d.close(); return copy(text, "Review request copied"); }
+      if (busy) return; busy = true; send.disabled = true; send.textContent = "Sending…";
+      try {
+        await call(CX.m365, "teams_send_chat_message", { chatId: REVIEW_CHAT.id, bodyType: "html", body: html, mentions: [{ id: REVIEW_CHAT.id, displayName: "Everyone" }] });
+        if (d.onclick === handler) d.close();
+        toast("Sent to " + REVIEW_CHAT.name);
+      } catch (err) {
+        if (d.onclick !== handler) return toast("Couldn't send to " + REVIEW_CHAT.name);
+        sub.textContent = err && err.code ? errText(err, CX.m365) : (err && err.message) || "Send failed";
+        send.textContent = "Retry send"; send.disabled = false;
+      } finally { busy = false; }
+    };
+    d.onclick = handler;
+    d.showModal();
+  }
+
   async function refreshJira() {
     const cid = tset().cloudId; if (!cid) throw { code: "config", message: "No Jira cloudId in settings/tempo" };
     const F = ["summary", "status", "issuetype", "priority", "assignee", "updated", "customfield_10020"];
@@ -1271,7 +1506,19 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     add(as, "assignee"); add(rp, "reporter"); add(dv, "dev");
     const issues = [...m.values()], prevCols = arr(S.jira && S.jira.columns), rank = { todo: 0, indeterminate: 1, done: 2 };
     const cols = prevCols.slice(); issues.slice().sort((a, b) => rank[a.category] - rank[b.category]).forEach((i) => { if (!cols.includes(i.status)) cols.push(i.status); });
-    const sn = { asOf: new Date().toISOString(), site, sprint: sprint ? { name: sprint.name, startDate: sprint.startDate, endDate: sprint.endDate, goal: sprint.goal || "", boardId: sprint.boardId } : (S.jira && S.jira.sprint) || null, columns: cols, issues };
+    const sprintOut = sprint ? { name: sprint.name, startDate: sprint.startDate, endDate: sprint.endDate, goal: sprint.goal || "", boardId: sprint.boardId } : (S.jira && S.jira.sprint) || null;
+    // The board's own columns (name + the statuses each holds), so the Sprint tab matches Jira. Refetched daily.
+    let board = S.jira && S.jira.board;
+    const bid = sprintOut && sprintOut.boardId;
+    if (bid && (!board || board.id !== bid || Date.now() - new Date(board.fetchedAt || 0) > 864e5)) {
+      try {
+        const r = await call(CX.jira, "executeRead", { name: "getJiraBoardConfig", cloudId: cid, inputs: { boardId: bid } });
+        const d = (r.payload && r.payload.data) || (textBlocks(r)[0] || {}).data || {};
+        const bc = arr(d.columnConfig && d.columnConfig.columns);
+        if (bc.length) board = { id: bid, name: d.name || "", fetchedAt: new Date().toISOString(), columns: bc.map((c) => ({ name: c.name, statuses: arr(c.statuses).map((s) => s.name) })) };
+      } catch {}
+    }
+    const sn = { asOf: new Date().toISOString(), site, sprint: sprintOut, columns: cols, ...(board ? { board } : {}), issues };
     S.jira = sn; renderFor("jira");
     await db.doc("snapshot/jira").set(sn);
   }
@@ -1362,6 +1609,37 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     await db.doc("tempo/" + wk).set(doc);
   }
 
+  /* GitHub through a relay file: scripts/gh-refresh.mjs (a scheduled task on the user's PC) collects GitHub with gh
+     and copies the snapshot to a OneDrive file; the page reads it with its Microsoft 365 connector. No Claude tokens. */
+  const ghRelay = () => { const r = S.meta && S.meta.githubRelay; return r && r.uri ? r : null; };
+  async function refreshGithub() {
+    const rl = ghRelay(); if (!rl) return;
+    const d = textBlocks(await call(CX.m365, "read_resource", { uri: rl.uri }))[0];
+    if (!d || !d.asOf || !Array.isArray(d.mine) || !Array.isArray(d.team)) throw { message: "the GitHub relay file is empty or unreadable" };
+    if (S.github && S.github.asOf && new Date(S.github.asOf) >= new Date(d.asOf)) return;
+    S.github = d; renderFor("github");
+    if (db) write("snapshot/github", () => db.doc("snapshot/github").set(d));
+  }
+
+  // Status of the PC task that feeds GitHub (snapshot/github.relay, written by scripts/gh-refresh.mjs).
+  function renderGhSync() {
+    const el = $("#gh-sync"), g = S.github; if (!el) return;
+    const when = (iso) => clock(iso) + (Date.now() - new Date(iso) > 20 * 3600e3 ? " " + short(iso) : "");
+    if (!g || !g.asOf) { el.hidden = true; return; }
+    const r = g.relay; el.hidden = false;
+    if (!r) { el.className = "chip"; el.textContent = "GitHub as of " + when(g.asOf); el.title = "Refreshed by Claude (/dev-dash:refresh)."; return; }
+    const age = (Date.now() - new Date(g.asOf)) / 6e4, d = new Date(), work = d.getDay() > 0 && d.getDay() < 6 && d.getHours() >= 8 && d.getHours() < 18;
+    const alive = age <= (r.heartbeatMin || 60) + 15;
+    const err = r.lastError && r.lastError.message;
+    el.className = "chip " + (err ? "bad" : alive ? "ok" : work ? "warn" : "");
+    el.textContent = err ? "PC sync error · " + when(r.lastError.at)
+      : alive ? "PC sync on · GitHub as of " + when(g.asOf)
+      : "PC sync quiet since " + when(g.asOf) + (work ? " (PC off or task paused?)" : "");
+    el.title = (err ? "Last error: " + err + "\n" : "") +
+      "A Windows task on your PC checks GitHub every " + (r.intervalMin || 5) + " min, weekdays 8 to 6 (free), and uploads changes to OneDrive at most every 10 min, plus a check-in every " + (r.heartbeatMin || 60) + " min (under 1¢ each). " +
+      "↻ Refresh reads the latest upload.\nLast change seen: " + (r.changedAt ? when(r.changedAt) : "none yet") + ". Checks since the previous upload: " + (r.checksSinceUpload || 0) + ".\nTask: \"DevDash GitHub refresh\" in Task Scheduler · log: ~/.claude/dev-dash/gh-refresh.log";
+  }
+
   async function runRefresh(which) {
     if (refreshing) return;
     if (!db) return toast("Open this dashboard in Claude to refresh");
@@ -1370,12 +1648,17 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     const btns = document.querySelectorAll("#run-refresh, [data-refresh]"); btns.forEach((b) => (b.disabled = true));
     const res = {};
     try {
-      if (which === "all") { try { await refreshJira(); res.jira = "ok"; } catch (e) { res.jira = errText(e, CX.jira); } }
+      if (which === "all") {
+        await Promise.all([
+          refreshJira().then(() => { res.jira = "ok"; }, (e) => { res.jira = errText(e, CX.jira); }),
+          ghRelay() ? refreshGithub().then(() => { res.github = "ok"; }, (e) => { res.github = errText(e, CX.m365); }) : null,
+        ]);
+      }
       try { await refreshTempo(tempoWeek); res.tempo = "ok"; } catch (e) { res.tempo = errText(e, (e && e.server) || CX.m365); }
       const meta = S.meta || {}, now = new Date().toISOString();
-      if (which === "all") { const nm = { ...meta, refreshedAt: now, trigger: "page", sources: { ...(meta.sources || {}), jira: res.jira, tempo: res.tempo } }; S.meta = nm; renderFor("meta"); write("snapshot/meta", () => db.doc("snapshot/meta").set(nm)); }
+      if (which === "all") { const nm = { ...meta, refreshedAt: now, trigger: "page", sources: { ...(meta.sources || {}), ...res } }; S.meta = nm; renderFor("meta"); write("snapshot/meta", () => db.doc("snapshot/meta").set(nm)); }
       const bad = Object.entries(res).filter(([, v]) => v !== "ok");
-      toast(bad.length ? bad.map(([, v]) => v).join(" · ") : which === "all" ? "Jira and Tempo refreshed" : "Week redrafted. Your edits were kept.");
+      toast(bad.length ? bad.map(([, v]) => v).join(" · ") : which === "all" ? (res.github ? "Jira, GitHub and Tempo refreshed" : "Jira and Tempo refreshed") : "Week redrafted. Your edits were kept.");
     } finally { refreshing = false; btns.forEach((b) => (b.disabled = false)); }
   }
 
@@ -1401,7 +1684,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     if ((doc.logged || {})[d]) return;
     const rows = arr(doc.rows).filter((r) => hr(r, d) > 0); if (!rows.length) return toast("Nothing to log that day");
     const label = parseDay(d).toLocaleDateString(undefined, { weekday: "short" });
-    loggingDays.add(d); renderTempo();
+    loggingDays.add(d); renderTempo(); toast("Logging " + label + "… allow each Jira prompt");
     const meets = arr(doc.meetings).filter((m) => m.date === d && m.start); let cursor = 9 * 60;
     const plan = rows.map((r) => { const m = r.kind === "meeting" ? meets.find((x) => x.key === r.key) : null; let at; if (m) at = m.start; else { at = pad(Math.floor(cursor / 60)) + ":" + pad(cursor % 60); cursor += Math.round(hr(r, d) * 60); } return { r, at }; });
     const day0 = parseDay(d).getTime();
@@ -1487,15 +1770,16 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     const { all: o } = todoLists();
     badge("#nb-later", o.length, o.some((t) => t.triage === "needs-answers"));
     badge("#nb-tempo", tempoShortDays(), true);
-    const hint = { mine: "Ask for review copies a message you can paste into Teams", team: "Requested from you first, then oldest first", merged: "" }[prTab] || "";
+    const hint = { mine: "Ask for review shows the message before anything is sent", team: "Requested from you first, then oldest first", merged: "" }[prTab] || "";
     $("#pr-hint").textContent = hint;
+    renderGhSync();
   }
 
   /* ---------- wiring ---------- */
   function renderFor(k) {
     queueMicrotask(updateBadges);
     if (k === "meta") { renderHeader(); if (S.loaded && !S.meta) setBanner("empty"); }
-    if (k === "github") { renderHeader(); renderPRs(); renderBriefTop(); renderActivity(); }
+    if (k === "github") { renderHeader(); renderPRs(); renderBriefTop(); renderActivity(); renderSprint(); }
     if (k === "jira") { renderHeader(); renderSprint(); renderBriefTop(); renderActivity(); }
     if (k === "briefing") { renderBriefTop(); renderActivity(); renderNews(); }
     if (k === "todos") renderTodos();
@@ -1511,10 +1795,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     const kd = e.target.closest("[data-kind]"); if (kd) setCaptureKind(kd.dataset.kind, true);
     const tab = e.target.closest("[data-tab]"); if (tab) { prTab = tab.dataset.tab; store.set("prTab", prTab); renderPRs(); updateBadges(); }
     const pa = e.target.closest("[data-pract]");
-    if (pa && pa.dataset.pract === "ask") {
-      const tpl = (S.meta && S.meta.reviewAskTemplate) || "Hi, can I please get reviews for this PR?\n{url}\nThanks! ";
-      copy(tpl.replace("{url}", pa.dataset.url), "Review request copied");
-    }
+    if (pa && pa.dataset.pract === "ask") askForReview(pa.dataset.url);
     if (pa && (pa.dataset.pract === "hide" || pa.dataset.pract === "unhide")) {
       if (!db) return toast("Open this dashboard in Claude to hide PRs");
       const h = hiddenPRs(), u = pa.dataset.url;
@@ -1524,8 +1805,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
       write("settings/prs", () => db.doc("settings/prs").set({ hidden: [...h], updatedAt: new Date().toISOString() }));
     }
     if (pa && pa.dataset.pract === "claude-review") toast("Review with Claude is coming soon. For now, open the PR and run your review skill in Claude Code.");
-    const bf = e.target.closest("[data-bf]"); if (bf) { boardFilter = bf.dataset.bf; store.set("boardFilter", boardFilter); renderSprint(); }
-    const tw = e.target.closest("[data-tw]");
+    const bf = e.target.closest("[data-bf]"); if (bf) { boardFilter = bf.dataset.bf; store.set("boardFilter", boardFilter); renderSprint(); }    const tw = e.target.closest("[data-tw]");
     if (tw) { const n = +tw.dataset.tw; if (!n) tempoWeek = thisWeek(); else { const d = parseDay(tempoWeek); d.setDate(d.getDate() + 7 * n); tempoWeek = isoDay(d); } renderTempo(); }
   });
   $("#todos").addEventListener("click", onTodoClick); $("#todos-done").addEventListener("click", onTodoClick);
@@ -1552,7 +1832,7 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-refresh]"); if (b) runRefresh(b.dataset.refresh); });
   $("#copy-triage").addEventListener("click", () => copy("/dev-dash:triage", "Triage command copied"));
   $("#copy-standup").addEventListener("click", () => { const t = standupText(); t ? copy(t, "Standup copied") : toast("No standup draft yet"); });
-  setInterval(renderHeader, 60000);
+  setInterval(() => { renderHeader(); renderGhSync(); }, 60000);
 
   async function boot() {
     show(location.hash.slice(1) || store.get("view", "today"));
@@ -1571,11 +1851,20 @@ footer { margin: 24px 0 32px; font-size: 12px; color: var(--ink-3); display: fle
     ["todos"].forEach((c) => db.collection(c).onSnapshot((q) => { const m = new Map(); q.docs.forEach((d) => m.set(d.id, d.data())); S[c] = m; settle(q); renderFor(c); }, (e) => { clearTimeout(timer); dbErr(e); }));
     window.claude.use("mcp").then(async (m) => {
       mcp = m || null; if (!mcp) return;
+      renderSprint(); // cards become draggable now that Jira can be called
       // Keep Jira current on every open, silently, once the viewer has allowed the connector (never prompts on load).
       const perms = await window.claude.use("permissions").catch(() => null);
       const st = perms ? await perms.state("mcp:" + CX.jira).catch(() => "unavailable") : "unavailable";
       const age = S.jira && S.jira.asOf ? Date.now() - new Date(S.jira.asOf) : Infinity;
-      if (st === "granted" && age > 10 * 60000) setTimeout(() => { if (tset().cloudId) refreshJira().catch(() => {}); }, 4000);
+      const st2 = perms ? await perms.state("mcp:" + CX.m365).catch(() => "unavailable") : "unavailable";
+      // Then redraft this week's Tempo (pure code, edits kept) when the draft is over 30 min old and both connectors are allowed.
+      setTimeout(async () => {
+        if (st !== "granted" || !tset().cloudId) return;
+        if (age > 10 * 60000) await refreshJira().catch(() => {});
+        if (st2 === "granted") { await refreshGithub().catch(() => {}); setInterval(() => { if (!document.hidden) refreshGithub().catch(() => {}); }, 5 * 60000); }
+        const wk = thisWeek(), doc = S.tempo.get(wk), dAge = doc && doc.draftedAt ? Date.now() - new Date(doc.draftedAt) : Infinity;
+        if (st2 === "granted" && dAge > 30 * 60000 && !refreshing) { refreshing = true; try { await refreshTempo(wk); } catch {} finally { refreshing = false; } }
+      }, 4000);
     }).catch(() => {});
     window.claude.use("sample").then((s) => { sample = s || null; renderTodos(); }).catch(() => {});
   }
